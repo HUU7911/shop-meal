@@ -75,8 +75,7 @@ public class ProductSearchService {
                     .build();
 
         } catch (DataAccessException e) {
-            log.error("Elasticsearch search failed: keyword={}, category={}",
-                    keyword, category, e);
+            log.error("Elasticsearch search failed: keyword={}, category={}", keyword, category, e);
             throw new AppException(ErrorCode.SEARCH_UNAVAILABLE);
         }
     }

@@ -20,12 +20,7 @@ public class ProductQueryBuilder {
             "description"
     };
 
-    public Query build(
-            String keyword,
-            String category,
-            Type type,
-            BigDecimal minPrice,
-            BigDecimal maxPrice) {
+    public Query build(String keyword, String category, Type type, BigDecimal minPrice, BigDecimal maxPrice) {
 
         List<Query> filters = new ArrayList<>();
 

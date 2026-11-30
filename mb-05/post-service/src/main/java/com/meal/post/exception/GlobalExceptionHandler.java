@@ -40,13 +40,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(value = AppException.class)
     ResponseEntity<ApiResponse> handleException(AppException e) {
         ErrorCode errorCode = e.getErrorCode();
-        ApiResponse apiResponse = new ApiResponse();
 
-        apiResponse.setMessage(errorCode.getMessage());
+        ApiResponse apiResponse = new ApiResponse();
         apiResponse.setCode(errorCode.getCode());
+        apiResponse.setMessage(errorCode.getMessage());
 
         return ResponseEntity
-                .status(errorCode.getCode())
+                .status(errorCode.getStatusCode())
                 .body(apiResponse);
     }
 

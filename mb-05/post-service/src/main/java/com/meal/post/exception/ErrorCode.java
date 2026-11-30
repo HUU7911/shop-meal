@@ -15,7 +15,7 @@ public enum ErrorCode {
     UNAUTHENTICATED(1001, "unauthenticated", HttpStatus.UNAUTHORIZED),
     INVALID_KEY(1002, "invalid key", HttpStatus.BAD_REQUEST),
     NOT_FOUND(1003, "not found", HttpStatus.NOT_FOUND),
-    ;
+    SERVICE_UNAVAILABLE(1004, "Product service is unavailable, please try again", HttpStatus.SERVICE_UNAVAILABLE);
 
     private int code;
     private String message;
