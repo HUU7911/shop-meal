@@ -23,6 +23,20 @@ server:
   servlet:
     context-path: /order
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
 eureka:
   instance:
     prefer-ip-address: true
