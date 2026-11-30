@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.List;
 
 @RestController
 @RequestMapping
@@ -64,9 +63,12 @@ public class PostController {
     }
 
     @GetMapping("/getPostForProduct")
-    ApiResponse<List<PostForProductResponse>> getPostForProduct() {
-        return ApiResponse.<List<PostForProductResponse>>builder()
-                .results(postService.getAllPostForProduct())
+    ApiResponse<PageResponse<PostForProductResponse>> getPostForProduct(
+            @RequestParam(value = "page", required = false, defaultValue = "10") int page,
+            @RequestParam(value = "size", required = false, defaultValue = "10") int size
+    ) {
+        return ApiResponse.<PageResponse<PostForProductResponse>>builder()
+                .results(postService.getAllPostForProduct(page, size))
                 .build();
     }
 

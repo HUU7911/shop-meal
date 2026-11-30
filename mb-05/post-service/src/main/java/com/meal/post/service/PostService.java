@@ -95,21 +95,31 @@ public class PostService {
                 .build();
     }
 
-    public List<PostForProductResponse> getAllPostForProduct() {
-        return postForProductRepository.findAll().stream().map(postForProduct -> {
-            var response = PostForProductResponse.builder()
-                    .id(postForProduct.getId())
-                    .userId(postForProduct.getUserId())
-                    .productId(postForProduct.getProductId())
-                    .productName(postForProduct.getProductName())
-                    .postTitle(postForProduct.getPostTitle())
-                    .postContent(postForProduct.getPostContent())
-                    .createdDate(postForProduct.getCreatedDate())
-                    .modifiedDate(postForProduct.getModifiedDate())
-                    .build();
+    public PageResponse<PostForProductResponse> getAllPostForProduct(int page, int size) {
 
-            return response;
-        }).toList();
+        Sort sort = Sort.by("modifiedDate").descending();
+        Pageable pageable = PageRequest.of(page-1, size, sort);
+        var pageData = postForProductRepository.findAll(pageable);
+
+        return PageResponse.<PostForProductResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPage(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.stream().map(postForProduct -> {
+                    var response = PostForProductResponse.builder()
+                            .id(postForProduct.getId())
+                            .userId(postForProduct.getUserId())
+                            .productId(postForProduct.getProductId())
+                            .productName(postForProduct.getProductName())
+                            .postTitle(postForProduct.getPostTitle())
+                            .postContent(postForProduct.getPostContent())
+                            .createdDate(postForProduct.getCreatedDate())
+                            .modifiedDate(postForProduct.getModifiedDate())
+                            .build();
+                    return response;
+                }).toList()
+                ).build();
     }
 
     public PageResponse<PostResponse> getMyPost(int page, int size) {
