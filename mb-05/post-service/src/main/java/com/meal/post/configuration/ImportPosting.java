@@ -1,14 +1,13 @@
 package com.meal.post.configuration;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.meal.post.entity.Post;
 import com.meal.post.entity.PostForProduct;
 import com.meal.post.repository.PostRepository;
 import com.meal.post.repository.PostForProductRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
@@ -22,20 +21,22 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class ImportPosting{
+public class ImportPosting {
 
     PostRepository postRepository;
     PostForProductRepository postForProductRepository;
     ObjectMapper objectMapper;
 
-    @NonFinal
     private static final String DATA_PATH = "data-source/post/";
 
     @Bean
     public ApplicationRunner applicationRunner() {
         return _ -> {
-            if (postRepository.count() == 0 || postForProductRepository.count() == 0) {
+            if (postRepository.count() == 0) {
                 importPosts();
+            }
+
+            if (postForProductRepository.count() == 0) {
                 importPostsForProduct();
             }
         };
@@ -53,7 +54,6 @@ public class ImportPosting{
 
         List<Post> newPosts = Arrays.stream(posts)
                 .filter(post -> post.getId() != null)
-                .filter(post -> !postRepository.existsById(post.getId()))
                 .toList();
 
         if (!newPosts.isEmpty()) {
@@ -73,13 +73,10 @@ public class ImportPosting{
 
         List<PostForProduct> newPosts = Arrays.stream(posts)
                 .filter(post -> post.getId() != null)
-                .filter(post -> !postForProductRepository.existsById(post.getId()))
                 .toList();
 
         if (!newPosts.isEmpty()) {
             postForProductRepository.saveAll(newPosts);
         }
-
-        log.info("Imported {} product posts.", newPosts.size());
     }
 }

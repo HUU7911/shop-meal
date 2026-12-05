@@ -10,23 +10,10 @@ spring:
     redis:
       time-to-live: 10m
       cache-null-values: false
-  ssl:
-    bundle:
-      pem:
-        elastic:
-          truststore:
-            certificate: ${SSL}
   elasticsearch:
-    uris: https://localhost:9200
+    uris: http://localhost:9200
     username: elastic
     password: ${PASSWORD}
-    restclient:
-      ssl:
-        bundle: elastic
-    data:
-      elasticsearch:
-        repositories:
-          enabled: true
   kafka:
     bootstrap-servers: localhost:9092
     consumer:
@@ -34,7 +21,6 @@ spring:
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-
       properties:
         spring.json.trusted.packages: "*"
 

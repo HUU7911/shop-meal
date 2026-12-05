@@ -8,12 +8,12 @@ spring:
             read-timeout: 5000
   application:
     name: post-service
-  mongodb:
-    uri: ${POST_DB} # mongodb://root:huumod7911@localhost:27017/post_db?authSource=admin
   data:
     redis:
       host: localhost
       port: 6379
+  mongodb:
+    uri: ${POST_DB}
   cache:
     type: redis
     redis:
