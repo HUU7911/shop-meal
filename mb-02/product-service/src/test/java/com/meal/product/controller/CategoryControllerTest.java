@@ -1,25 +1,34 @@
-
 package com.meal.product.controller;
 
-import com.meal.contract.common.ApiResponse;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.meal.product.dto.request.CategoryRequest;
 import com.meal.product.dto.request.CategoryUpdateRequest;
 import com.meal.product.dto.response.CategoryResponse;
 import com.meal.product.service.CategoryService;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ExtendWith(MockitoExtension.class)
-class CategoryControllerTest {
+public class CategoryControllerTest {
+
+    MockMvc mockMvc;
 
     @Mock
     CategoryService categoryService;
@@ -27,84 +36,56 @@ class CategoryControllerTest {
     @InjectMocks
     CategoryController categoryController;
 
-    CategoryResponse categoryResponse;
+    ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
     void setUp() {
-        categoryResponse = mock(CategoryResponse.class);
-    }
-
-    // ==================== CREATE ====================
-
-    @Test
-    void create_WhenValidRequest_ShouldReturnApiResponse() {
-        CategoryRequest request = mock(CategoryRequest.class);
-
-        when(categoryService.create(request)).thenReturn(categoryResponse);
-
-        ApiResponse<CategoryResponse> result = categoryController.create(request);
-
-        assertThat(result).isNotNull();
-
-        verify(categoryService).create(request);
-    }
-
-    // ==================== FIND ALL ====================
-
-    @Test
-    void list_WhenCategoriesExist_ShouldReturnApiResponse() {
-        List<CategoryResponse> categories = List.of(
-                categoryResponse,
-                mock(CategoryResponse.class)
-        );
-
-        when(categoryService.findAll()).thenReturn(categories);
-
-        ApiResponse<List<CategoryResponse>> result = categoryController.list();
-
-        assertThat(result).isNotNull();
-
-        verify(categoryService).findAll();
+        mockMvc = MockMvcBuilders.standaloneSetup(categoryController).build();
     }
 
     @Test
-    void list_WhenNoCategories_ShouldReturnEmptyList() {
-        when(categoryService.findAll()).thenReturn(List.of());
+    @DisplayName("POST /category/create - Tạo danh mục mới")
+    void create_success() throws Exception {
+        CategoryRequest req = new CategoryRequest("Pizza", "Italian pizza");
+        when(categoryService.create(any())).thenReturn(new CategoryResponse("Pizza", "Italian pizza"));
 
-        ApiResponse<List<CategoryResponse>> result = categoryController.list();
-
-        assertThat(result).isNotNull();
-
-        verify(categoryService).findAll();
+        mockMvc.perform(post("/category/create")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results.name").value("Pizza"));
     }
 
-    // ==================== UPDATE ====================
-
     @Test
-    void updateCategory_WhenValidRequest_ShouldReturnApiResponse() {
-        String name = "FOOD";
-        CategoryUpdateRequest request = mock(CategoryUpdateRequest.class);
+    @DisplayName("GET /category - Lấy danh sách danh mục")
+    void list_success() throws Exception {
+        when(categoryService.findAll()).thenReturn(List.of(new CategoryResponse("Pizza", "Italian pizza")));
 
-        when(categoryService.update(name, request)).thenReturn(categoryResponse);
-
-        ApiResponse<CategoryResponse> result =
-                categoryController.updateCategory(name, request);
-
-        assertThat(result).isNotNull();
-
-        verify(categoryService).update(name, request);
+        mockMvc.perform(get("/category"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results[0].name").value("Pizza"));
     }
 
-    // ==================== DELETE ====================
+    @Test
+    @DisplayName("PUT /category/update/{name} - Cập nhật danh mục")
+    void update_success() throws Exception {
+        CategoryUpdateRequest req = new CategoryUpdateRequest("Pizza", "New desc");
+        when(categoryService.update(eq("Pizza"), any())).thenReturn(new CategoryResponse("Pizza", "New desc"));
+
+        mockMvc.perform(put("/category/update/Pizza")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results.description").value("New desc"));
+    }
 
     @Test
-    void delete_WhenCalled_ShouldDeleteCategoryAndReturnApiResponse() {
-        String name = "FOOD";
+    @DisplayName("DELETE /category/delete/{name} - Xóa danh mục")
+    void delete_success() throws Exception {
+        mockMvc.perform(delete("/category/delete/Pizza"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Delete category successfully"));
 
-        ApiResponse<Void> result = categoryController.delete(name);
-
-        assertThat(result).isNotNull();
-
-        verify(categoryService).deleteById(name);
+        verify(categoryService).deleteById("Pizza");
     }
 }

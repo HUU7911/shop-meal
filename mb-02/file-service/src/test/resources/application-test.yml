@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: file-service
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/test_file_db
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 25MB
+
+eureka:
+  client:
+    enabled: false
+
+app:
+  file:
+    download-prefix: "http://localhost:8888/api/v1/file/media/download/"
+
+minio:
+  config:
+    endpoint: "http://localhost:9000"
+    accessKey: "test-access-key"
+    secretKey: "test-secret-key"
+    bucket: "test-bucket"

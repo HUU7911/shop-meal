@@ -1,4 +1,3 @@
-
 package com.meal.product.service;
 
 import com.meal.product.dto.request.CategoryRequest;
@@ -6,9 +5,11 @@ import com.meal.product.dto.request.CategoryUpdateRequest;
 import com.meal.product.dto.response.CategoryResponse;
 import com.meal.product.entity.Category;
 import com.meal.product.exception.AppException;
+import com.meal.product.exception.ErrorCode;
 import com.meal.product.mapper.CategoryMapper;
 import com.meal.product.repository.CategoryRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,13 +19,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class CategoryServiceTest {
+public class CategoryServiceTest {
 
     @Mock
     CategoryRepository categoryRepository;
@@ -35,119 +34,72 @@ class CategoryServiceTest {
     @InjectMocks
     CategoryService categoryService;
 
-    Category category;
-    CategoryResponse categoryResponse;
+    private Category category;
+    private CategoryResponse categoryResponse;
 
     @BeforeEach
     void setUp() {
-        category = mock(Category.class);
-        categoryResponse = mock(CategoryResponse.class);
+        category = Category.builder()
+                .name("Drink")
+                .description("Beverages and soft drinks")
+                .build();
+        categoryResponse = new CategoryResponse("Drink", "Beverages and soft drinks");
     }
 
-    // ==================== CREATE ====================
-
     @Test
-    void create_WhenValidRequest_ShouldReturnCategoryResponse() {
-        CategoryRequest request = mock(CategoryRequest.class);
-
-        when(categoryMapper.toCategory(request)).thenReturn(category);
+    @DisplayName("create - Tạo mới danh mục thành công")
+    void create_success() {
+        CategoryRequest req = new CategoryRequest("Drink", "Beverages and soft drinks");
+        when(categoryMapper.toCategory(req)).thenReturn(category);
         when(categoryRepository.save(category)).thenReturn(category);
         when(categoryMapper.toCategoryResponse(category)).thenReturn(categoryResponse);
 
-        CategoryResponse result = categoryService.create(request);
+        CategoryResponse res = categoryService.create(req);
 
-        assertThat(result).isNotNull();
-        assertThat(result).isEqualTo(categoryResponse);
-
-        verify(categoryMapper).toCategory(request);
+        assertEquals("Drink", res.name());
         verify(categoryRepository).save(category);
-        verify(categoryMapper).toCategoryResponse(category);
     }
 
-    // ==================== UPDATE ====================
+    @Test
+    @DisplayName("update - Cập nhật danh mục thành công")
+    void update_success() {
+        CategoryUpdateRequest req = new CategoryUpdateRequest("Drink", "Updated description");
+        when(categoryRepository.findById("Drink")).thenReturn(Optional.of(category));
+        when(categoryRepository.save(category)).thenReturn(category);
+        when(categoryMapper.toCategoryResponse(category)).thenReturn(new CategoryResponse("Drink", "Updated description"));
+
+        CategoryResponse res = categoryService.update("Drink", req);
+
+        verify(categoryMapper).updateCategory(category, req);
+        assertEquals("Updated description", res.description());
+    }
 
     @Test
-    void update_WhenCategoryExists_ShouldReturnUpdatedCategory() {
-        String name = "FOOD";
-        CategoryUpdateRequest request = mock(CategoryUpdateRequest.class);
+    @DisplayName("update - Ném AppException(ACCESS_DENIED) khi danh mục không tồn tại")
+    void update_notFound_throwsException() {
+        CategoryUpdateRequest req = new CategoryUpdateRequest("Unknown", "Desc");
+        when(categoryRepository.findById("Unknown")).thenReturn(Optional.empty());
 
-        when(categoryRepository.findById(name)).thenReturn(Optional.of(category));
-        when(categoryRepository.save(category)).thenReturn(category);
+        AppException ex = assertThrows(AppException.class, () -> categoryService.update("Unknown", req));
+        assertEquals(ErrorCode.ACCESS_DENIED, ex.getErrorCode());
+    }
+
+    @Test
+    @DisplayName("findAll - Trả về danh sách danh mục")
+    void findAll_success() {
+        when(categoryRepository.findAll()).thenReturn(List.of(category));
         when(categoryMapper.toCategoryResponse(category)).thenReturn(categoryResponse);
 
-        CategoryResponse result = categoryService.update(name, request);
-
-        assertThat(result).isNotNull();
-        assertThat(result).isEqualTo(categoryResponse);
-
-        verify(categoryRepository).findById(name);
-        verify(categoryMapper).updateCategory(category, request);
-        verify(categoryRepository).save(category);
-        verify(categoryMapper).toCategoryResponse(category);
-    }
-
-    @Test
-    void update_WhenCategoryNotFound_ShouldThrowAppException() {
-        String name = "NOT_FOUND";
-        CategoryUpdateRequest request = mock(CategoryUpdateRequest.class);
-
-        when(categoryRepository.findById(name)).thenReturn(Optional.empty());
-
-        assertThrows(AppException.class,
-                () -> categoryService.update(name, request));
-
-        verify(categoryRepository).findById(name);
-        verify(categoryRepository, never()).save(any());
-        verifyNoInteractions(categoryMapper);
-    }
-
-    // ==================== FIND ALL ====================
-
-    @Test
-    void findAll_WhenCategoriesExist_ShouldReturnCategoryList() {
-        Category category1 = mock(Category.class);
-        Category category2 = mock(Category.class);
-
-        CategoryResponse response1 = mock(CategoryResponse.class);
-        CategoryResponse response2 = mock(CategoryResponse.class);
-
-        when(categoryRepository.findAll()).thenReturn(List.of(category1, category2));
-        when(categoryMapper.toCategoryResponse(category1)).thenReturn(response1);
-        when(categoryMapper.toCategoryResponse(category2)).thenReturn(response2);
-
         List<CategoryResponse> result = categoryService.findAll();
 
-        assertThat(result).isNotNull();
-        assertThat(result).hasSize(2);
-        assertThat(result).containsExactly(response1, response2);
-
-        verify(categoryRepository).findAll();
-        verify(categoryMapper).toCategoryResponse(category1);
-        verify(categoryMapper).toCategoryResponse(category2);
+        assertEquals(1, result.size());
+        assertEquals("Drink", result.getFirst().name());
     }
 
     @Test
-    void findAll_WhenNoCategories_ShouldReturnEmptyList() {
-        when(categoryRepository.findAll()).thenReturn(List.of());
-
-        List<CategoryResponse> result = categoryService.findAll();
-
-        assertThat(result).isNotNull();
-        assertThat(result).isEmpty();
-
-        verify(categoryRepository).findAll();
-        verifyNoInteractions(categoryMapper);
-    }
-
-    // ==================== DELETE ====================
-
-    @Test
-    void deleteById_WhenCalled_ShouldDeleteCategory() {
-        String id = "FOOD";
-
-        categoryService.deleteById(id);
-
-        verify(categoryRepository).deleteById(id);
-        verifyNoInteractions(categoryMapper);
+    @DisplayName("deleteById - Xóa danh mục theo ID")
+    void deleteById_success() {
+        categoryService.deleteById("Drink");
+        verify(categoryRepository).deleteById("Drink");
     }
 }

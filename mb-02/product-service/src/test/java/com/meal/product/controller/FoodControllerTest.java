@@ -1,8 +1,8 @@
-
 package com.meal.product.controller;
 
-import com.meal.contract.common.ApiResponse;
-import com.meal.contract.common.PageResponse;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.meal.product.constant.Type;
+import com.meal.product.dto.PageResponse;
 import com.meal.product.dto.request.FoodRequest;
 import com.meal.product.dto.request.FoodUpdateRequest;
 import com.meal.product.dto.response.FoodInfoResponse;
@@ -10,18 +10,33 @@ import com.meal.product.dto.response.FoodResponse;
 import com.meal.product.dto.response.FoodSnapshotResponse;
 import com.meal.product.service.FoodService;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.Set;
+
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ExtendWith(MockitoExtension.class)
-class FoodControllerTest {
+public class FoodControllerTest {
+
+    MockMvc mockMvc;
 
     @Mock
     FoodService foodService;
@@ -29,157 +44,138 @@ class FoodControllerTest {
     @InjectMocks
     FoodController foodController;
 
-    FoodResponse foodResponse;
-    FoodSnapshotResponse snapshotResponse;
-    FoodInfoResponse infoResponse;
+    ObjectMapper objectMapper = new ObjectMapper();
+    FoodResponse sampleResponse;
 
     @BeforeEach
     void setUp() {
-        foodResponse = mock(FoodResponse.class);
-        snapshotResponse = mock(FoodSnapshotResponse.class);
-        infoResponse = mock(FoodInfoResponse.class);
-    }
+        objectMapper.findAndRegisterModules();
+        mockMvc = MockMvcBuilders.standaloneSetup(foodController).build();
 
-    // ==================== CREATE ====================
-
-    @Test
-    void create_WhenValidRequest_ShouldReturnApiResponse() {
-        FoodRequest request = mock(FoodRequest.class);
-        MultipartFile file = mock(MultipartFile.class);
-
-        when(foodService.createFood(request, file)).thenReturn(foodResponse);
-
-        ApiResponse<FoodResponse> result = foodController.create(request, file);
-
-        assertThat(result).isNotNull();
-
-        verify(foodService).createFood(request, file);
-    }
-
-    // ==================== FIND ALL ====================
-
-    @Test
-    void findAll_WhenCalled_ShouldReturnApiResponse() {
-        int page = 1;
-        int size = 5;
-
-        @SuppressWarnings("unchecked")
-        PageResponse<FoodResponse> pageResponse = mock(PageResponse.class);
-
-        when(foodService.findAllFood(page, size)).thenReturn(pageResponse);
-
-        ApiResponse<PageResponse<FoodResponse>> result =
-                foodController.findAll(page, size);
-
-        assertThat(result).isNotNull();
-
-        verify(foodService).findAllFood(page, size);
+        sampleResponse = new FoodResponse(
+                "food-001", "Pho Bo", "B1", "10 mins",
+                "Traditional beef noodle soup",
+                List.of("M", "L"),
+                List.of(BigDecimal.valueOf(45000), BigDecimal.valueOf(55000)),
+                List.of("http://localhost:8888/file/media/download/pho.jpg"),
+                Type.FOOD, Set.of(), Instant.now()
+        );
     }
 
     @Test
-    void findAll_WhenCustomPagination_ShouldPassCorrectParameters() {
-        int page = 2;
-        int size = 10;
+    @DisplayName("POST /food/create - Tạo món ăn với multipart/form-data")
+    void create_endpoint_success() throws Exception {
+        FoodRequest req = new FoodRequest(
+                null, "Pho Bo", "B1", "10 mins", "Desc",
+                List.of("M"), List.of(BigDecimal.valueOf(45000)),
+                null, Type.FOOD, Set.of("Noodle"), null
+        );
 
-        @SuppressWarnings("unchecked")
-        PageResponse<FoodResponse> pageResponse = mock(PageResponse.class);
+        MockMultipartFile foodPart = new MockMultipartFile(
+                "food", "", MediaType.APPLICATION_JSON_VALUE, objectMapper.writeValueAsBytes(req)
+        );
+        MockMultipartFile filePart = new MockMultipartFile(
+                "file", "pho.jpg", MediaType.IMAGE_JPEG_VALUE, "img-bytes".getBytes()
+        );
 
-        when(foodService.findAllFood(page, size)).thenReturn(pageResponse);
+        when(foodService.createFood(any(FoodRequest.class), any())).thenReturn(sampleResponse);
 
-        foodController.findAll(page, size);
-
-        verify(foodService).findAllFood(2, 10);
-    }
-
-    // ==================== DELETE ====================
-
-    @Test
-    void delete_WhenCalled_ShouldDeleteFoodAndReturnApiResponse() {
-        String id = "food-1";
-
-        ApiResponse<Void> result = foodController.delete(id);
-
-        assertThat(result).isNotNull();
-
-        verify(foodService).deleteFoodById(id);
-    }
-
-    // ==================== FIND BY ID ====================
-
-    @Test
-    void findById_WhenFoodExists_ShouldReturnApiResponse() {
-        String id = "food-1";
-
-        when(foodService.getFoodById(id)).thenReturn(foodResponse);
-
-        ApiResponse<FoodResponse> result = foodController.findById(id);
-
-        assertThat(result).isNotNull();
-
-        verify(foodService).getFoodById(id);
-    }
-
-    // ==================== FOOD SNAPSHOT ====================
-
-    @Test
-    void getFoodSnapshotById_WhenFoodExists_ShouldReturnApiResponse() {
-        String id = "food-1";
-
-        when(foodService.getFoodSnapshotById(id)).thenReturn(snapshotResponse);
-
-        ApiResponse<FoodSnapshotResponse> result =
-                foodController.getFoodSnapshotById(id);
-
-        assertThat(result).isNotNull();
-
-        verify(foodService).getFoodSnapshotById(id);
-    }
-
-    // ==================== FOOD INFO ====================
-
-    @Test
-    void getFoodInfoById_WhenFoodExists_ShouldReturnApiResponse() {
-        String id = "food-1";
-
-        when(foodService.findFoodInfoById(id)).thenReturn(infoResponse);
-
-        ApiResponse<FoodInfoResponse> result = foodController.getFoodInfoById(id);
-
-        assertThat(result).isNotNull();
-
-        verify(foodService).findFoodInfoById(id);
-    }
-
-    // ==================== UPDATE ====================
-
-    @Test
-    void updateFood_WhenValidRequest_ShouldReturnApiResponse() {
-        String id = "food-1";
-        FoodUpdateRequest request = mock(FoodUpdateRequest.class);
-        MultipartFile file = mock(MultipartFile.class);
-
-        when(foodService.updateFood(id, request, file)).thenReturn(foodResponse);
-
-        ApiResponse<FoodResponse> result =
-                foodController.updateFood(id, request, file);
-
-        assertThat(result).isNotNull();
-
-        verify(foodService).updateFood(id, request, file);
+        mockMvc.perform(multipart("/food/create")
+                        .file(foodPart)
+                        .file(filePart))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1000))
+                .andExpect(jsonPath("$.results.id").value("food-001"))
+                .andExpect(jsonPath("$.results.name").value("Pho Bo"));
     }
 
     @Test
-    void updateFood_WhenFileIsNull_ShouldPassNullFileToService() {
-        String id = "food-1";
-        FoodUpdateRequest request = mock(FoodUpdateRequest.class);
+    @DisplayName("GET /food - Lấy danh sách phân trang")
+    void findAll_endpoint_success() throws Exception {
+        PageResponse<FoodResponse> pageResponse = PageResponse.<FoodResponse>builder()
+                .currentPage(1)
+                .pageSize(5)
+                .totalPage(1)
+                .totalElements(1)
+                .data(List.of(sampleResponse))
+                .build();
 
-        when(foodService.updateFood(id, request, null)).thenReturn(foodResponse);
+        when(foodService.findAllFood(1, 5)).thenReturn(pageResponse);
 
-        ApiResponse<FoodResponse> result =
-                foodController.updateFood(id, request, null);
+        mockMvc.perform(get("/food").param("page", "1").param("size", "5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results.currentPage").value(1))
+                .andExpect(jsonPath("$.results.data[0].name").value("Pho Bo"));
+    }
 
-        assertThat(result).isNotNull();
+    @Test
+    @DisplayName("GET /food/{id} - Lấy chi tiết món ăn")
+    void findById_endpoint_success() throws Exception {
+        when(foodService.getFoodById("food-001")).thenReturn(sampleResponse);
 
-        verify(foodService).updateFood(id, request, null);
+        mockMvc.perform(get("/food/food-001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results.id").value("food-001"));
+    }
+
+    @Test
+    @DisplayName("GET /food/snapshot/{id} - Lấy snapshot món ăn")
+    void getSnapshot_endpoint_success() throws Exception {
+        FoodSnapshotResponse snapshot = FoodSnapshotResponse.builder()
+                .id("food-001").name("Pho Bo").image("pho.jpg")
+                .size(List.of("M")).price(List.of(BigDecimal.valueOf(45000)))
+                .build();
+
+        when(foodService.getFoodSnapshotById("food-001")).thenReturn(snapshot);
+
+        mockMvc.perform(get("/food/snapshot/food-001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results.image").value("pho.jpg"));
+    }
+
+    @Test
+    @DisplayName("GET /food/info/{id} - Lấy thông tin tên món ăn")
+    void getInfo_endpoint_success() throws Exception {
+        when(foodService.findFoodInfoById("food-001"))
+                .thenReturn(new FoodInfoResponse("food-001", "Pho Bo"));
+
+        mockMvc.perform(get("/food/info/food-001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results.name").value("Pho Bo"));
+    }
+
+    @Test
+    @DisplayName("PUT /food/update/{id} - Cập nhật món ăn")
+    void update_endpoint_success() throws Exception {
+        FoodUpdateRequest updateReq = new FoodUpdateRequest(
+                "Pho Bo Dac Biet", "B1", "10 mins",
+                List.of("L"), List.of(BigDecimal.valueOf(60000)),
+                null, Type.FOOD, Set.of("Noodle")
+        );
+
+        MockMultipartFile foodPart = new MockMultipartFile(
+                "food", "", MediaType.APPLICATION_JSON_VALUE, objectMapper.writeValueAsBytes(updateReq)
+        );
+        MockMultipartFile filePart = new MockMultipartFile(
+                "file", "new-pho.jpg", MediaType.IMAGE_JPEG_VALUE, "img".getBytes()
+        );
+
+        when(foodService.updateFood(eq("food-001"), any(FoodUpdateRequest.class), any())).thenReturn(sampleResponse);
+
+        mockMvc.perform(multipart(HttpMethod.PUT, "/food/update/food-001")
+                        .file(foodPart)
+                        .file(filePart))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.results.id").value("food-001"));
+    }
+
+    @Test
+    @DisplayName("DELETE /food/delete/{id} - Xóa món ăn")
+    void delete_endpoint_success() throws Exception {
+        mockMvc.perform(delete("/food/delete/food-001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Product deleted successfully"));
+
+        verify(foodService).deleteFoodById("food-001");
     }
 }

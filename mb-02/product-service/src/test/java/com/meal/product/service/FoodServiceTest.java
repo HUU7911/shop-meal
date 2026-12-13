@@ -1,41 +1,51 @@
 package com.meal.product.service;
 
-import com.meal.contract.common.PageResponse;
 import com.meal.even.dto.ProductEvent;
+import com.meal.product.constant.Type;
+import com.meal.product.dto.ApiResponse;
+import com.meal.product.dto.PageResponse;
 import com.meal.product.dto.request.FoodRequest;
 import com.meal.product.dto.request.FoodUpdateRequest;
+import com.meal.product.dto.response.FileResponse;
+import com.meal.product.dto.response.FoodInfoResponse;
 import com.meal.product.dto.response.FoodResponse;
 import com.meal.product.dto.response.FoodSnapshotResponse;
+import com.meal.product.entity.Category;
 import com.meal.product.entity.Food;
 import com.meal.product.exception.AppException;
+import com.meal.product.exception.ErrorCode;
 import com.meal.product.mapper.FoodMapper;
 import com.meal.product.repository.CategoryRepository;
 import com.meal.product.repository.FoodRepository;
 import com.meal.product.repository.httpclient.FileClient;
 import com.meal.product.repository.httpclient.PostClient;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class FoodServiceTest {
+public class FoodServiceTest {
 
     @Mock
     FoodMapper foodMapper;
@@ -58,238 +68,193 @@ class FoodServiceTest {
     @InjectMocks
     FoodService foodService;
 
-    Food food;
-    FoodResponse foodResponse;
+    private Category burgerCategory;
+    private Food sampleFood;
+    private FoodResponse sampleFoodResponse;
+    private MockMultipartFile sampleFile;
 
     @BeforeEach
     void setUp() {
-        food = mock(Food.class);
-        foodResponse = mock(FoodResponse.class);
-    }
+        burgerCategory = Category.builder()
+                .name("Burger")
+                .description("Fast food burgers")
+                .build();
 
-    // ==================== CREATE FOOD ====================
+        sampleFood = Food.builder()
+                .id("food-001")
+                .name("Cheese Burger")
+                .position("A1")
+                .timeWork("15 mins")
+                .description("Delicious beef burger with cheese")
+                .size(List.of("M", "L"))
+                .price(List.of(BigDecimal.valueOf(50000), BigDecimal.valueOf(70000)))
+                .images(List.of("http://localhost:8888/file/media/download/burger.jpg"))
+                .type(Type.FOOD)
+                .createdDate(Instant.parse("2026-12-01T10:00:00Z"))
+                .categories(Set.of(burgerCategory))
+                .build();
 
-    @Test
-    void createFood_WhenProductAlreadyExists_ShouldThrowException() {
-        FoodRequest request = mock(FoodRequest.class);
-        when(request.name()).thenReturn("Hamburger");
-        when(foodRepository.existsByName("Hamburger")).thenReturn(true);
-
-        assertThrows(AppException.class,
-                () -> foodService.createFood(request, null));
-
-        verify(foodRepository).existsByName("Hamburger");
-        verifyNoInteractions(foodMapper, categoryRepository, fileClient, kafkaTemplate);
-        verify(foodRepository, never()).save(any());
-    }
-
-    // ==================== UPDATE FOOD ====================
-
-    @Test
-    void updateFood_WhenProductNotFound_ShouldThrowException() {
-        when(foodRepository.findById("food-1")).thenReturn(Optional.empty());
-
-        assertThrows(AppException.class,
-                () -> foodService.updateFood("food-1", mock(FoodUpdateRequest.class), null));
-
-        verify(foodRepository).findById("food-1");
-        verifyNoInteractions(foodMapper, fileClient, kafkaTemplate);
-        verify(foodRepository, never()).save(any());
-    }
-
-    // ==================== FIND FOOD INFO ====================
-
-    @Test
-    void findFoodInfoById_WhenProductNotFound_ShouldThrowException() {
-        when(foodRepository.findFoodInfoById("food-1")).thenReturn(Optional.empty());
-
-        assertThrows(AppException.class,
-                () -> foodService.findFoodInfoById("food-1"));
-
-        verify(foodRepository).findFoodInfoById("food-1");
-    }
-
-    // ==================== GET FOOD BY ID ====================
-
-    @Test
-    void getFoodById_WhenProductExists_ShouldReturnFoodResponse() {
-        when(foodRepository.findById("food-1")).thenReturn(Optional.of(food));
-        when(foodMapper.toFoodResponse(food)).thenReturn(foodResponse);
-
-        FoodResponse result = foodService.getFoodById("food-1");
-
-        assertThat(result).isNotNull();
-        assertThat(result).isEqualTo(foodResponse);
-
-        verify(foodRepository).findById("food-1");
-        verify(foodMapper).toFoodResponse(food);
-    }
-
-    @Test
-    void getFoodById_WhenProductNotFound_ShouldThrowException() {
-        when(foodRepository.findById("food-1")).thenReturn(Optional.empty());
-
-        assertThrows(AppException.class,
-                () -> foodService.getFoodById("food-1"));
-
-        verify(foodRepository).findById("food-1");
-        verifyNoInteractions(foodMapper);
-    }
-
-    // ==================== GET FOOD SNAPSHOT ====================
-
-    @Test
-    void getFoodSnapshotById_WhenProductExistsWithImage_ShouldReturnSnapshot() {
-        when(foodRepository.findById("food-1")).thenReturn(Optional.of(food));
-        when(food.getId()).thenReturn("food-1");
-        when(food.getName()).thenReturn("Hamburger");
-        when(food.getSize()).thenReturn(List.of("S", "M", "L"));
-        when(food.getPrice()).thenReturn(List.of(
-                BigDecimal.valueOf(30000),
-                BigDecimal.valueOf(40000)
-        ));
-        when(food.getImages()).thenReturn(List.of("https://example.com/food.webp"));
-
-        FoodSnapshotResponse result = foodService.getFoodSnapshotById("food-1");
-
-        assertThat(result.id()).isEqualTo("food-1");
-        assertThat(result.name()).isEqualTo("Hamburger");
-        assertThat(result.size()).containsExactly("S", "M", "L");
-        assertThat(result.price()).hasSize(2);
-        assertThat(result.image()).isEqualTo("https://example.com/food.webp");
-
-        verify(foodRepository).findById("food-1");
-    }
-
-    @Test
-    void getFoodSnapshotById_WhenProductHasNoImage_ShouldReturnNullImage() {
-        when(foodRepository.findById("food-1")).thenReturn(Optional.of(food));
-        when(food.getId()).thenReturn("food-1");
-        when(food.getName()).thenReturn("Hamburger");
-        when(food.getSize()).thenReturn(List.of("M"));
-        when(food.getPrice()).thenReturn(List.of(BigDecimal.valueOf(30000)));
-        when(food.getImages()).thenReturn(List.of());
-
-        FoodSnapshotResponse result = foodService.getFoodSnapshotById("food-1");
-
-        assertThat(result).isNotNull();
-        assertThat(result.image()).isNull();
-    }
-
-    @Test
-    void getFoodSnapshotById_WhenImagesIsNull_ShouldReturnNullImage() {
-        when(foodRepository.findById("food-1")).thenReturn(Optional.of(food));
-        when(food.getImages()).thenReturn(null);
-
-        FoodSnapshotResponse result = foodService.getFoodSnapshotById("food-1");
-
-        assertThat(result.image()).isNull();
-    }
-
-    @Test
-    void getFoodSnapshotById_WhenProductNotFound_ShouldThrowException() {
-        when(foodRepository.findById("food-1")).thenReturn(Optional.empty());
-
-        assertThrows(AppException.class,
-                () -> foodService.getFoodSnapshotById("food-1"));
-
-        verify(foodRepository).findById("food-1");
-    }
-
-    // ==================== FIND ALL FOOD ====================
-
-    @Test
-    void findAllFood_WhenProductsExist_ShouldReturnPageResponse() {
-        int page = 1;
-        int size = 10;
-
-        Pageable pageable = PageRequest.of(
-                0,
-                10,
-                Sort.by(Sort.Direction.DESC, "createdDate")
+        sampleFoodResponse = new FoodResponse(
+                sampleFood.getId(),
+                sampleFood.getName(),
+                sampleFood.getPosition(),
+                sampleFood.getTimeWork(),
+                sampleFood.getDescription(),
+                sampleFood.getSize(),
+                sampleFood.getPrice(),
+                sampleFood.getImages(),
+                sampleFood.getType(),
+                sampleFood.getCategories(),
+                sampleFood.getCreatedDate()
         );
 
-        List<Food> foods = List.of(food);
-        PageImpl<Food> pageData = new PageImpl<>(foods, pageable, 1);
-
-        when(foodRepository.findAll(any(Pageable.class))).thenReturn(pageData);
-        when(foodMapper.toFoodResponse(food)).thenReturn(foodResponse);
-
-        PageResponse<FoodResponse> result = foodService.findAllFood(page, size);
-
-        assertThat(result).isNotNull();
-        assertThat(result.getCurrentPage()).isEqualTo(1);
-        assertThat(result.getPageSize()).isEqualTo(10);
-        assertThat(result.getTotalPage()).isEqualTo(1);
-        assertThat(result.getTotalElements()).isEqualTo(1);
-        assertThat(result.getData()).hasSize(1);
-        assertThat(result.getData().getFirst()).isEqualTo(foodResponse);
-
-        verify(foodRepository).findAll(any(Pageable.class));
-        verify(foodMapper).toFoodResponse(food);
-    }
-
-    @Test
-    void findAllFood_WhenNoProducts_ShouldReturnEmptyPage() {
-        int page = 1;
-        int size = 10;
-
-        Pageable pageable = PageRequest.of(
-                0,
-                10,
-                Sort.by(Sort.Direction.DESC, "createdDate")
-        );
-
-        when(foodRepository.findAll(any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of(), pageable, 0));
-
-        PageResponse<FoodResponse> result = foodService.findAllFood(page, size);
-
-        assertThat(result).isNotNull();
-        assertThat(result.getData()).isEmpty();
-        assertThat(result.getTotalElements()).isZero();
-        assertThat(result.getTotalPage()).isZero();
-
-        verify(foodRepository).findAll(any(Pageable.class));
-        verifyNoInteractions(foodMapper);
-    }
-
-    // ==================== DELETE FOOD ====================
-
-    @Test
-    void deleteFoodById_WhenProductExists_ShouldDeleteAndPublishEvent() {
-        String id = "food-1";
-
-        foodService.deleteFoodById(id);
-
-        verify(foodRepository).deleteById(id);
-        verify(postClient).deleteProduct(id);
-
-        verify(kafkaTemplate).send(
-                eq("product-event"),
-                argThat(event ->
-                        event != null
-                                && event.getId().equals(id)
-                                && event.getEventType().equals("DELETED")
-                )
+        sampleFile = new MockMultipartFile(
+                "file",
+                "burger.jpg",
+                "image/jpeg",
+                "dummy-image-content".getBytes()
         );
     }
 
-    // ==================== KAFKA ERROR ====================
+    @Test
+    @DisplayName("createFood - Tạo món ăn thành công và gửi Kafka CREATED")
+    void createFood_success() {
+        FoodRequest request = new FoodRequest(
+                null, "Cheese Burger", "A1", "15 mins",
+                "Delicious beef burger with cheese",
+                List.of("M", "L"),
+                List.of(BigDecimal.valueOf(50000), BigDecimal.valueOf(70000)),
+                null, Type.FOOD, Set.of("Burger"), null
+        );
+
+        FileResponse uploadedFile = FileResponse.builder()
+                .originalFileName("burger.jpg")
+                .url("http://localhost:8888/file/media/download/burger.jpg")
+                .build();
+
+        when(foodRepository.existsByName("Cheese Burger")).thenReturn(false);
+        when(foodMapper.toFood(request)).thenReturn(sampleFood);
+        when(categoryRepository.findAllById(Set.of("Burger"))).thenReturn(List.of(burgerCategory));
+        when(fileClient.upload(sampleFile)).thenReturn(ApiResponse.<FileResponse>builder().results(uploadedFile).build());
+        when(foodRepository.save(any(Food.class))).thenReturn(sampleFood);
+        when(foodMapper.toFoodResponse(sampleFood)).thenReturn(sampleFoodResponse);
+
+        FoodResponse result = foodService.createFood(request, sampleFile);
+
+        assertNotNull(result);
+        assertEquals("food-001", result.id());
+        assertEquals("Cheese Burger", result.name());
+
+        ArgumentCaptor<ProductEvent> eventCaptor = ArgumentCaptor.forClass(ProductEvent.class);
+        verify(kafkaTemplate).send(eq("product-event"), eventCaptor.capture());
+        assertEquals("CREATED", eventCaptor.getValue().getEventType());
+    }
 
     @Test
-    void deleteFoodById_WhenKafkaUnavailable_ShouldThrowAppException() {
-        String id = "food-1";
+    @DisplayName("createFood - Trùng tên món ném AppException(PRODUCT_EXIST)")
+    void createFood_whenNameExists_throwsProductExist() {
+        FoodRequest request = new FoodRequest(
+                null, "Cheese Burger", "A1", "15 mins", "Desc",
+                List.of("M"), List.of(BigDecimal.TEN), null, Type.FOOD, Set.of("Burger"), null
+        );
 
-        doThrow(new RuntimeException("Kafka unavailable"))
-                .when(kafkaTemplate)
-                .send(eq("product-event"), any(ProductEvent.class));
+        when(foodRepository.existsByName("Cheese Burger")).thenReturn(true);
 
-        assertThrows(AppException.class,
-                () -> foodService.deleteFoodById(id));
+        AppException ex = assertThrows(AppException.class, () -> foodService.createFood(request, sampleFile));
+        assertEquals(ErrorCode.PRODUCT_EXIST, ex.getErrorCode());
+    }
 
-        verify(foodRepository).deleteById(id);
-        verify(postClient).deleteProduct(id);
-        verify(kafkaTemplate).send(eq("product-event"), any(ProductEvent.class));
+    @Test
+    @DisplayName("updateFood - Cập nhật thành công và gửi Kafka UPDATE_PRODUCT")
+    void updateFood_success() {
+        FoodUpdateRequest updateRequest = new FoodUpdateRequest(
+                "Double Cheese Burger", "A2", "20 mins",
+                List.of("L"), List.of(BigDecimal.valueOf(85000)),
+                null, Type.FOOD, Set.of("Burger")
+        );
+
+        FileResponse uploaded = FileResponse.builder()
+                .originalFileName("new.jpg")
+                .url("http://localhost:8888/file/media/download/new.jpg")
+                .build();
+
+        when(foodRepository.findById("food-001")).thenReturn(Optional.of(sampleFood));
+        when(fileClient.upload(sampleFile)).thenReturn(ApiResponse.<FileResponse>builder().results(uploaded).build());
+        when(foodRepository.save(sampleFood)).thenReturn(sampleFood);
+        when(foodMapper.toFoodResponse(sampleFood)).thenReturn(sampleFoodResponse);
+
+        FoodResponse result = foodService.updateFood("food-001", updateRequest, sampleFile);
+
+        assertNotNull(result);
+        verify(foodMapper).updateFood(sampleFood, updateRequest);
+        verify(kafkaTemplate).send(eq("product-event"), argThat(e -> "UPDATE_PRODUCT".equals(e.getEventType())));
+    }
+
+    @Test
+    @DisplayName("updateFood - Không tìm thấy ID ném PRODUCT_NOT_FOUND")
+    void updateFood_notFound_throwsException() {
+        FoodUpdateRequest updateRequest = new FoodUpdateRequest(
+                "Burger", "A2", "20 mins", List.of("L"),
+                List.of(BigDecimal.TEN), null, Type.FOOD, Set.of("Burger")
+        );
+        when(foodRepository.findById("bad-id")).thenReturn(Optional.empty());
+
+        AppException ex = assertThrows(AppException.class,
+                () -> foodService.updateFood("bad-id", updateRequest, sampleFile));
+        assertEquals(ErrorCode.PRODUCT_NOT_FOUND, ex.getErrorCode());
+    }
+
+    @Test
+    @DisplayName("getFoodById - Lấy chi tiết món ăn thành công")
+    void getFoodById_success() {
+        when(foodRepository.findById("food-001")).thenReturn(Optional.of(sampleFood));
+        when(foodMapper.toFoodResponse(sampleFood)).thenReturn(sampleFoodResponse);
+
+        FoodResponse result = foodService.getFoodById("food-001");
+        assertEquals("food-001", result.id());
+    }
+
+    @Test
+    @DisplayName("findFoodInfoById - Lấy thông tin rút gọn thành công")
+    void findFoodInfoById_success() {
+        when(foodRepository.findFoodInfoById("food-001"))
+                .thenReturn(Optional.of(new FoodInfoResponse("food-001", "Cheese Burger")));
+
+        FoodInfoResponse result = foodService.findFoodInfoById("food-001");
+        assertEquals("Cheese Burger", result.name());
+    }
+
+    @Test
+    @DisplayName("getFoodSnapshotById - Trả về ảnh đầu tiên hoặc null khi rỗng")
+    void getFoodSnapshotById_success() {
+        when(foodRepository.findById("food-001")).thenReturn(Optional.of(sampleFood));
+        FoodSnapshotResponse snapshot = foodService.getFoodSnapshotById("food-001");
+        assertEquals("http://localhost:8888/file/media/download/burger.jpg", snapshot.image());
+
+        sampleFood.setImages(Collections.emptyList());
+        FoodSnapshotResponse emptyImgSnapshot = foodService.getFoodSnapshotById("food-001");
+        assertNull(emptyImgSnapshot.image());
+    }
+
+    @Test
+    @DisplayName("findAllFood - Phân trang danh sách món ăn")
+    void findAllFood_success() {
+        Page<Food> page = new PageImpl<>(List.of(sampleFood));
+        when(foodRepository.findAll(any(Pageable.class))).thenReturn(page);
+        when(foodMapper.toFoodResponse(sampleFood)).thenReturn(sampleFoodResponse);
+
+        PageResponse<FoodResponse> result = foodService.findAllFood(1, 5);
+        assertEquals(1, result.getCurrentPage());
+        assertEquals(1, result.getData().size());
+    }
+
+    @Test
+    @DisplayName("deleteFoodById - Xóa món ăn, gọi PostClient và gửi Kafka DELETED")
+    void deleteFoodById_success() {
+        foodService.deleteFoodById("food-001");
+
+        verify(foodRepository).deleteById("food-001");
+        verify(postClient).deleteProduct("food-001");
+        verify(kafkaTemplate).send(eq("product-event"), argThat(e -> "DELETED".equals(e.getEventType())));
     }
 }
