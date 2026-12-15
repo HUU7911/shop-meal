@@ -1,4 +1,3 @@
-
 package com.meal.identity.configuration;
 
 import org.junit.jupiter.api.Test;
