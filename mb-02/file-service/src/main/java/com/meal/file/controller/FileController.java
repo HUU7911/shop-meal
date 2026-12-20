@@ -38,4 +38,12 @@ public class FileController {
                 .contentType(MediaType.parseMediaType(fileData.contentType()))
                 .body(body);
     }
+
+    @DeleteMapping("/{fileId}")
+    ApiResponse<Void> deleteMedia(@PathVariable String fileId) throws Exception {
+        fileService.deleteFile(fileId);
+        return ApiResponse.<Void>builder()
+                .message("File deleted successfully")
+                .build();
+    }
 }

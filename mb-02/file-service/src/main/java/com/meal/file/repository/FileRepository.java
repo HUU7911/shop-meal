@@ -5,6 +5,7 @@ import com.meal.file.service.ImageConverter;
 import io.minio.GetObjectArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
+import io.minio.RemoveObjectArgs;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.NonFinal;
 import org.apache.tika.Tika;
@@ -96,6 +97,15 @@ public class FileRepository {
                 .bucket(bucket)
                 .object(objectKey)
                 .build()
+        );
+    }
+
+    public void remove(String objectKey) throws Exception {
+        minioClient.removeObject(
+                RemoveObjectArgs.builder()
+                        .bucket(bucket)
+                        .object(objectKey)
+                        .build()
         );
     }
 
