@@ -1,4 +1,4 @@
-package com.meal.notification.repository;
+package com.meal.notification.repository.httpclient;
 
 import com.meal.notification.dto.request.EmailRequest;
 import com.meal.notification.dto.response.EmailResponse;

@@ -6,7 +6,7 @@ import com.meal.notification.dto.request.Sender;
 import com.meal.notification.dto.response.EmailResponse;
 import com.meal.notification.exception.AppException;
 import com.meal.notification.exception.ErrorCode;
-import com.meal.notification.repository.EmailClient;
+import com.meal.notification.repository.httpclient.EmailClient;
 import feign.FeignException;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -26,12 +26,20 @@ public class EmailService {
     @Value("${brev.apiKey}")
     String API_KEY;
 
+    @NonFinal
+    @Value("${brev.sender.name}")
+    String NAME;
+
+    @NonFinal
+    @Value("${brev.sender.email}")
+    String EMAIL;
+
     public EmailResponse sendEmail(SendEmailRequest request) {
 
         EmailRequest emailRequest = EmailRequest.builder()
                 .sender(Sender.builder()
-                        .name("HUU_MOD")
-                        .email("on2318800@gmail.com")
+                        .name(NAME)
+                        .email(EMAIL)
                         .build())
                 .to(request.getTo())
                 .subject(request.getSubject())

@@ -25,7 +25,7 @@ class NotificationControllerTest {
     private EmailService emailService;
 
     @InjectMocks
-    private NotificationController notificationController;
+    private NotificationConsume notificationConsume;
 
     private NotificationEvent event;
 
@@ -40,7 +40,7 @@ class NotificationControllerTest {
     @DisplayName("TC03 - Nhận sự kiện tạo đơn và gửi email với dữ liệu từ event")
     void listenCreateOrder_sendsEmailUsingEventData() {
         when(event.getSubject()).thenReturn("Order notification");
-        notificationController.listenCreateOrder(event);
+        notificationConsume.listenCreateOrder(event);
 
         ArgumentCaptor<SendEmailRequest> captor =
                 ArgumentCaptor.forClass(SendEmailRequest.class);
@@ -57,7 +57,7 @@ class NotificationControllerTest {
     @Test
     @DisplayName("TC04 - Nhận sự kiện đặt lại mật khẩu và dùng tiêu đề cố định")
     void listenResetPassword_sendsResetEmail() {
-        notificationController.listenResetPassword(event);
+        notificationConsume.listenResetPassword(event);
 
         ArgumentCaptor<SendEmailRequest> captor =
                 ArgumentCaptor.forClass(SendEmailRequest.class);

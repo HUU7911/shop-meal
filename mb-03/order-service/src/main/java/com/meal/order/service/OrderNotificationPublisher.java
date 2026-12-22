@@ -24,7 +24,7 @@ public class OrderNotificationPublisher {
     public void publishOrderCreated(Order order, String email) {
         try {
             NotificationEvent event = NotificationEvent.builder()
-                    .chanel("EMAIL")
+                    .channel("EMAIL")
                     .recipient(email)
                     .subject("Xác nhận đơn hàng " + order.getOrderCode())
                     .body(buildBody(order))

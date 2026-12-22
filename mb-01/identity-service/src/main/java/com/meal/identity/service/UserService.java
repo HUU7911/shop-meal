@@ -73,7 +73,7 @@ public class UserService {
         profileClient.create(profileRequest);
 
         NotificationEvent notificationEvent = NotificationEvent.builder()
-                .chanel("EMAIL")
+                .channel("EMAIL")
                 .recipient(user.getEmail())
                 .subject("Welcome to shop meal")
                 .body("Welcome to shop meal: " + user.getEmail())
@@ -112,7 +112,7 @@ public class UserService {
         profileClient.create(profileRequest);
 
         NotificationEvent notificationEvent = NotificationEvent.builder()
-                .chanel("EMAIL")
+                .channel("EMAIL")
                 .recipient(user.getEmail())
                 .subject("Welcome to shop meal")
                 .body("Welcome to shop meal has role staff: " + user.getUsername())
