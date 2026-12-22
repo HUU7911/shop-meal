@@ -41,10 +41,10 @@ public class ProductImportService {
     KafkaTemplate<String, ProductEvent> kafkaTemplate;
 
     @NonFinal
-    private static final Path PRODUCT_DATA_PATH = Path.of("../../data-source/product/products.json");
+    private static final Path PRODUCT_DATA_PATH = Path.of("data-source/product/food.json");
 
     @NonFinal
-    private static final Path CATEGORY_DATA_PATH = Path.of("../../data-source/product/products.json");
+    private static final Path CATEGORY_DATA_PATH = Path.of("data-source/product/categories.json");
 
     @Transactional
     public void importCategories() {
