@@ -9,12 +9,14 @@ import com.meal.cart.entity.CartItem;
 import com.meal.cart.exception.AppException;
 import com.meal.cart.exception.ErrorCode;
 import com.meal.cart.mapper.CartMapper;
+import com.meal.cart.repository.CartItemRepository;
 import com.meal.cart.repository.CartRepository;
 import com.meal.cart.repository.httpclient.ProductItemClient;
 import feign.FeignException;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -33,11 +35,13 @@ import java.util.Optional;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CartService {
 
+    @NonFinal
     private static final int MAX_QUANTITY = 99;
 
     CartRepository cartRepository;
     CartMapper cartMapper;
     ProductItemClient productItemClient;
+    CartItemRepository cartItemRepository;
 
     @Transactional
     public CartResponse addProductToCart(AddProductToCartRequest request) {
@@ -96,25 +100,37 @@ public class CartService {
     @Transactional
     public CartResponse increaseQuantity(String itemId) {
         Cart cart = getCurrentUserCartForUpdate();
-        CartItem item = findItem(cart, itemId);
 
-        item.setQuantity(Math.min(item.getQuantity() + 1, MAX_QUANTITY));
+        int updated = cartItemRepository.increaseQuantity(itemId, cart.getId(), MAX_QUANTITY);
 
-        return saveAndMap(cart);
+        if (updated == 0) {
+            throw new AppException(ErrorCode.CART_ITEM_NOT_FOUND);
+        }
+
+        Cart updatedCart = cartRepository.findByIdWithItems(cart.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.CART_NOT_FOUND));
+
+        return cartMapper.toCartResponse(updatedCart);
     }
 
     @Transactional
     public CartResponse decreaseQuantity(String itemId) {
         Cart cart = getCurrentUserCartForUpdate();
-        CartItem item = findItem(cart, itemId);
 
-        if (item.getQuantity() <= 1) {
-            cart.getItems().remove(item);
-        } else {
-            item.setQuantity(item.getQuantity() - 1);
+        int updated = cartItemRepository.decreaseQuantity(itemId, cart.getId());
+
+        if (updated == 0) {
+            int deleted = cartItemRepository.deleteIfQuantityIsOne(itemId, cart.getId());
+
+            if (deleted == 0) {
+                throw new AppException(ErrorCode.CART_ITEM_NOT_FOUND);
+            }
         }
 
-        return saveAndMap(cart);
+        Cart updatedCart = cartRepository.findByIdWithItems(cart.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.CART_NOT_FOUND));
+
+        return cartMapper.toCartResponse(updatedCart);
     }
 
     @Transactional

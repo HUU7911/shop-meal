@@ -33,7 +33,8 @@ import java.util.Objects;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PreAuthenticationFilter implements GlobalFilter, Ordered {
 
-    static final int TOO_MANY_REQUESTS_CODE = 1429;
+    @NonFinal
+    int TOO_MANY_REQUESTS_CODE = 1429;
 
     static final DefaultRedisScript<Long> COUNTER_SCRIPT = new DefaultRedisScript<>(
             "local c = redis.call('INCR', KEYS[1]) "

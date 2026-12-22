@@ -18,4 +18,11 @@ public interface CartRepository extends JpaRepository<Cart, String> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Cart c where c.userId = :userId")
     Optional<Cart> findByUserIdForUpdate(@Param("userId") String userId);
+
+    @Query("""
+        SELECT DISTINCT c FROM Cart c
+        LEFT JOIN FETCH c.items
+        WHERE c.id = :cartId
+    """)
+    Optional<Cart> findByIdWithItems(@Param("cartId") String cartId);
 }
