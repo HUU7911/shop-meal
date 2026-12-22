@@ -356,6 +356,7 @@ public class OrderService {
 
             if (!Objects.isNull(profile) && StringUtils.hasText(profile.email())) {
                 notificationPublisher.publishOrderCreated(order, profile.email());
+                notificationPublisher.publishOrderCreatedInApp(order);
             }
         } catch (Exception e) {
             log.warn("Could not send order notification: {}", e.getMessage());
