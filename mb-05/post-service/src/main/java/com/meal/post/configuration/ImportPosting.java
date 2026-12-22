@@ -62,7 +62,7 @@ public class ImportPosting {
     }
 
     private void importPostsForProduct() throws Exception {
-        File file = new File(DATA_PATH + "post_for_product.json");
+        File file = new File(DATA_PATH + "post_product.json");
 
         if (!file.exists()) {
             log.warn("File post_for_product.json not found: {}", file.getAbsolutePath());

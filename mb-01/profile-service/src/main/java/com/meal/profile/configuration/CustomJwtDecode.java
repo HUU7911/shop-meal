@@ -10,7 +10,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import java.text.ParseException;
 
 @Configuration
-public class CustomJwtDecoder implements JwtDecoder {
+public class CustomJwtDecode implements JwtDecoder {
 
     @Override
     public Jwt decode(@NonNull String token) throws JwtException {

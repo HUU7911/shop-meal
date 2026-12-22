@@ -19,7 +19,7 @@ import java.util.Objects;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class CustomJwtDecoder implements JwtDecoder {
+public class CustomJwtDecode implements JwtDecoder {
 
     @Value("${jwt.signer-key}")
     private String SIGN_KEY;

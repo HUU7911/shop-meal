@@ -19,7 +19,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig{
 
     @Autowired
-    private CustomJwtDecoder customJwtDecoder;
+    private CustomJwtDecode customJwtDecoder;
 
     @NonFinal
     private final String[] PUBLIC_MATCHERS = {

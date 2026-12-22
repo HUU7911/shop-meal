@@ -305,7 +305,7 @@ function ProductPostForm() {
 
   const loadPosts = useCallback(async () => {
     try {
-      setPosts((await postApi.listForProduct()).slice(-8).reverse());
+      setPosts((await postApi.listForProduct()).slice(0, 8));
     } catch {
       setPosts([]);
     }

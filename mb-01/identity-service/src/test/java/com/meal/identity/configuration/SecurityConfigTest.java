@@ -28,8 +28,8 @@ class SecurityConfigTest {
     static class TestConfig {
 
         @Bean
-        CustomJwtDecoder customJwtDecoder() {
-            return mock(CustomJwtDecoder.class);
+        CustomJwtDecode customJwtDecoder() {
+            return mock(CustomJwtDecode.class);
         }
     }
 

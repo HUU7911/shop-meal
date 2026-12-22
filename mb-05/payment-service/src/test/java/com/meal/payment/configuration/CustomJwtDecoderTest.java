@@ -17,14 +17,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CustomJwtDecoderTest {
 
-    private CustomJwtDecoder customJwtDecoder;
+    private CustomJwtDecode customJwtDecoder;
 
     private static final String SECRET =
             "01234567890123456789012345678901";
 
     @BeforeEach
     void setUp() {
-        customJwtDecoder = new CustomJwtDecoder();
+        customJwtDecoder = new CustomJwtDecode();
     }
 
     // 1. Decode JWT thành công

@@ -45,7 +45,7 @@ public class SecurityConfig{
     };
 
     @Autowired
-    private CustomJwtDecoder jwtDecoder;
+    private CustomJwtDecode jwtDecoder;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) {

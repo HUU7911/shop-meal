@@ -17,7 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Autowired
-    private CustomJwtDecoder customJwtDecoder;
+    private CustomJwtDecode customJwtDecoder;
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http){

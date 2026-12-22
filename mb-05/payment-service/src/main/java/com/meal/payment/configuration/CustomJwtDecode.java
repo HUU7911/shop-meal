@@ -1,4 +1,4 @@
-package com.meal.notification.configuration;
+package com.meal.payment.configuration;
 
 import com.nimbusds.jwt.SignedJWT;
 import org.springframework.context.annotation.Configuration;
@@ -9,7 +9,7 @@ import org.springframework.security.oauth2.jwt.JwtException;
 import java.text.ParseException;
 
 @Configuration
-public class CustomJwtDecoder implements JwtDecoder {
+public class CustomJwtDecode implements JwtDecoder {
     @Override
     public Jwt decode(String token) throws JwtException {
         try {

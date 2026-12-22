@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CustomJwtDecoderTest {
 
-    private final CustomJwtDecoder decoder = new CustomJwtDecoder();
+    private final CustomJwtDecode decoder = new CustomJwtDecode();
 
     @Test
     void decode_validJwt_returnsJwtWithClaimsAndTimes() throws Exception {

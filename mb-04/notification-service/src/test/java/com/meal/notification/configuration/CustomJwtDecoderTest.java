@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CustomJwtDecoderTest {
 
-    private final CustomJwtDecoder decoder = new CustomJwtDecoder();
+    private final CustomJwtDecode decoder = new CustomJwtDecode();
 
     @Test
     @DisplayName("TC08 - Giải mã JWT có cấu trúc hợp lệ")
