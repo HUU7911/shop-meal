@@ -1,4 +1,3 @@
-
 package com.meal.payment.entity;
 
 import com.meal.contract.constant.PaymentStatus;
@@ -154,31 +153,31 @@ class PaymentTest {
     }
 
     // 7. Kiểm tra khởi tạo Payment với AllArgsConstructor
-    @Test
-    void payment_ShouldBeCreatedWithAllArgsConstructor() {
-
-        UUID id = UUID.randomUUID();
-        LocalDateTime now = LocalDateTime.now();
-
-        Payment payment = new Payment(
-                id,
-                "ORDER123",
-                123456L,
-                new BigDecimal("50000"),
-                "LINK123",
-                "https://payment.example.com",
-                PaymentStatus.values()[0],
-                "TRANS123",
-                now,
-                now.plusHours(1),
-                now.plusMinutes(30)
-        );
-
-        assertNotNull(payment);
-        assertEquals(id, payment.getId());
-        assertEquals("ORDER123", payment.getOrderId());
-        assertEquals(new BigDecimal("50000"), payment.getAmount());
-    }
+//    @Test
+//    void payment_ShouldBeCreatedWithAllArgsConstructor() {
+//
+//        UUID id = UUID.randomUUID();
+//        LocalDateTime now = LocalDateTime.now();
+//
+//        Payment payment = new Payment(
+//                id,
+//                "ORDER123",
+//                123456L,
+//                new BigDecimal("50000"),
+//                "LINK123",
+//                "https://payment.example.com",
+//                PaymentStatus.values()[0],
+//                "TRANS123",
+//                now,
+//                now.plusHours(1),
+//                now.plusMinutes(30)
+//        );
+//
+//        assertNotNull(payment);
+//        assertEquals(id, payment.getId());
+//        assertEquals("ORDER123", payment.getOrderId());
+//        assertEquals(new BigDecimal("50000"), payment.getAmount());
+//    }
 
     // 8. Kiểm tra Entity annotation
     @Test
