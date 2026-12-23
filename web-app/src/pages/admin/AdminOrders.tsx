@@ -1,4 +1,3 @@
-
 import {
 	Alert,
 	Box,
@@ -51,6 +50,10 @@ import {
 	type OrderCreatedEvent,
 } from '../../hooks/useOrderSocket';
 
+// Đơn đã huỷ nhưng tiền vẫn về
+const needsRefund = (order: Order) =>
+	order.status === 'CANCELLED' && order.paymentStatus === 'PAID';
+
 export default function AdminOrders() {
 	const notify = useNotify();
 
@@ -81,6 +84,15 @@ export default function AdminOrders() {
 		void load();
 	}, [load]);
 
+	// Cập nhật hộp thoại chi tiết đang mở khi danh sách được tải lại
+	useEffect(() => {
+		setDetail((current) =>
+			current
+				? data?.data.find((order) => order.id === current.id) ?? current
+				: null,
+		);
+	}, [data]);
+
 	// Xử lý khi trạng thái đơn hàng thay đổi
 	const handleStatusChanged = useCallback(
 		(event: OrderStatusEvent) => {
@@ -99,6 +111,13 @@ export default function AdminOrders() {
 					),
 				};
 			});
+
+			// Đơn có thể không còn trong danh sách do bộ lọc, nên cập nhật riêng
+			setDetail((current) =>
+				current?.id === event.orderId
+					? { ...current, status: event.status }
+					: current,
+			);
 
 			// Đồng bộ lại danh sách từ server
 			void load();
@@ -237,9 +256,20 @@ export default function AdminOrders() {
 
 								<TableCell>
 									{o.paymentMethod} ·{' '}
-									{o.paymentStatus === 'PAID'
-										? 'Đã trả'
-										: 'Chưa trả'}
+									{needsRefund(o) ? (
+										<Typography
+											component="span"
+											variant="body2"
+											color="warning.main"
+											fontWeight={600}
+										>
+											Cần hoàn tiền
+										</Typography>
+									) : o.paymentStatus === 'PAID' ? (
+										'Đã trả'
+									) : (
+										'Chưa trả'
+									)}
 								</TableCell>
 
 								<TableCell>
@@ -335,6 +365,12 @@ export default function AdminOrders() {
 									? 'đã thanh toán'
 									: 'chưa thanh toán'}
 							</Typography>
+
+							{needsRefund(detail) && (
+								<Alert severity="warning" sx={{ mt: 2 }}>
+									Đơn đã huỷ nhưng đã nhận tiền. Cần hoàn tiền cho khách.
+								</Alert>
+							)}
 						</DialogContent>
 
 						<DialogActions
