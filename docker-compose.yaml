@@ -403,6 +403,8 @@ services:
         condition: service_healthy
       discovery-service:
         condition: service_started
+      kafka:
+        condition: service_healthy
     networks:
       - shop-meal
 
