@@ -41,6 +41,10 @@ public class Payment {
 
     String transactionReference;
 
+    BigDecimal mismatchAmount;
+
+    String mismatchReference;
+
     LocalDateTime createdAt;
 
     LocalDateTime expiredAt;

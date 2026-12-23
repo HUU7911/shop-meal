@@ -8,6 +8,7 @@ import com.meal.contract.constant.PaymentStatus;
 import com.meal.contract.dto.*;
 import com.meal.contract.event.OrderCreatedEvent;
 import com.meal.contract.event.OrderStatusChangedEvent;
+import com.meal.contract.event.PaymentPaidEvent;
 import com.meal.order.dto.request.BuyNowRequest;
 import com.meal.order.dto.request.CreateOrderRequest;
 import com.meal.order.dto.response.OrderItemResponse;
@@ -339,6 +340,30 @@ public class OrderService {
 
         publishStatusChanged(order);
         return toResponse(order);
+    }
+
+    @Transactional
+    public void applyPayment(PaymentPaidEvent event) {
+        Order order = orderRepository.findById(event.orderId()).orElseThrow(
+                () -> new AppException(ErrorCode.ORDER_NOT_FOUND));
+
+        if (order.getPaymentStatus() == PaymentStatus.PAID) return;
+
+        if (order.getTotalAmount().compareTo(event.amount()) != 0) {
+            log.error("Amount mismatch, orderId={}", order.getId());
+            return;
+        }
+
+        order.setPaymentStatus(PaymentStatus.PAID);
+
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            log.warn("Cần hoàn tiền, orderId={}", order.getId());
+            return;
+        }
+        if (order.getStatus() == OrderStatus.PENDING) {
+            order.setStatus(OrderStatus.CONFIRMED);
+        }
+        publishStatusChanged(order);
     }
 
     private void clearCartQuietly() {

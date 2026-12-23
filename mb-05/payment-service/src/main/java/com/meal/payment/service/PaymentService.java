@@ -4,9 +4,11 @@ import com.meal.contract.constant.PaymentStatus;
 import com.meal.contract.event.PaymentPaidEvent;
 import com.meal.payment.dto.request.CreatePaymentRequest;
 import com.meal.payment.dto.response.PaymentResponse;
+import com.meal.payment.entity.OutboxEvent;
 import com.meal.payment.entity.Payment;
 import com.meal.payment.exception.AppException;
 import com.meal.payment.exception.ErrorCode;
+import com.meal.payment.repository.OutboxRepository;
 import com.meal.payment.repository.PaymentRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -14,10 +16,10 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 import vn.payos.PayOS;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkRequest;
 import vn.payos.model.v2.paymentRequests.CreatePaymentLinkResponse;
@@ -37,19 +39,23 @@ import java.util.function.Predicate;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PaymentService {
-    static final int PAYOS_DESCRIPTION_MAX_LENGTH = 25;
+
+    @NonFinal
+    private static final int PAYOS_DESCRIPTION_MAX_LENGTH = 25;
 
     private static final Map<PaymentStatus, Predicate<Payment>> REUSABLE = Map.of(
             PaymentStatus.PAID, p -> true,
-            PaymentStatus.PENDING, p -> p.getExpiredAt() != null
-                    && p.getExpiredAt().isAfter(LocalDateTime.now())
+            PaymentStatus.PENDING, p ->
+                    p.getExpiredAt() != null && p.getExpiredAt().isAfter(LocalDateTime.now())
     );
 
+    @NonFinal
     public static final long EXPIRE_GRACE_MINUTES = 1;
 
     PayOS payOS;
     PaymentRepository paymentRepository;
-    ApplicationEventPublisher eventPublisher;
+    OutboxRepository outboxRepository;
+    JsonMapper jsonMapper;
 
     @NonFinal
     @Value("${payos.cancel-url}")
@@ -139,14 +145,19 @@ public class PaymentService {
 
         if (payment.getStatus() == PaymentStatus.PAID) return;
 
-        if (payment.getAmount().compareTo(BigDecimal.valueOf(data.getAmount())) != 0) {
-            log.error("Amount mismatch, orderCode={}, expected={}, received={}",
-                    data.getOrderCode(), payment.getAmount(), data.getAmount());
+        // Giao dịch không thành công thì bỏ qua, không xét số tiền
+        if (!"00".equals(data.getCode())) {
+            log.info("Ignore webhook with code={}, orderCode={}", data.getCode(), data.getOrderCode());
             return;
         }
 
-        if (!"00".equals(data.getCode())) {
-            log.info("Ignore webhook with code={}, orderCode={}", data.getCode(), data.getOrderCode());
+        BigDecimal received = BigDecimal.valueOf(data.getAmount());
+        if (payment.getAmount().compareTo(received) != 0) {
+            log.error("Amount mismatch, orderCode={}, expected={}, received={}",
+                    data.getOrderCode(), payment.getAmount(), received);
+            // Lưu lại để đối soát; không đánh dấu PAID
+            payment.setMismatchAmount(received);
+            payment.setMismatchReference(data.getReference());
             return;
         }
 
@@ -183,6 +194,15 @@ public class PaymentService {
         }
     }
 
+    @Transactional
+    public void cancelByOrderId(String orderId) {
+        Payment payment = paymentRepository.findByOrderIdForUpdate(orderId).orElse(null);
+        if (payment == null || payment.getStatus() != PaymentStatus.PENDING) return;
+
+        payOS.paymentRequests().cancel(payment.getOrderCode(), "Order cancelled");
+        payment.setStatus(PaymentStatus.CANCELLED);
+    }
+
     private void markPaid(Payment payment, String reference) {
         payment.setStatus(PaymentStatus.PAID);
         payment.setPaidAt(LocalDateTime.now());
@@ -191,8 +211,11 @@ public class PaymentService {
         }
         paymentRepository.save(payment);
 
-        eventPublisher.publishEvent(new PaymentPaidEvent(
-                payment.getOrderId(), payment.getOrderCode(), payment.getAmount(), payment.getPaidAt()));
+        PaymentPaidEvent event = new PaymentPaidEvent(
+                payment.getOrderId(), payment.getOrderCode(),
+                payment.getAmount(), payment.getPaidAt());
+        outboxRepository.save(new OutboxEvent(
+                "payment-paid", payment.getOrderId(), jsonMapper.writeValueAsString(event)));
     }
 
     private void applyRemoteStatus(Payment payment, PaymentLinkStatus remote) {
