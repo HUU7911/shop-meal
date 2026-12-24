@@ -1,9 +1,8 @@
 spring:
   application:
-    name: notification_service
-  data:
-    mongodb:
-      uri: ${NOTIFICATION_SERVICE_DB}
+    name: notification-service
+  mongodb:
+    uri: ${NOTIFICATION_SERVICE_DB}
   kafka:
     bootstrap-servers: localhost:9092
     consumer:
@@ -12,7 +11,9 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
-        spring.json.trusted.packages: "*"
+        spring.json.trusted.packages: "com.meal.contract.event"
+        spring.json.value.default.type: "com.meal.contract.event.NotificationEvent"
+        spring.json.use.type.headers: false
 
 server:
   port: 8082
@@ -20,6 +21,9 @@ server:
     context-path: /notification
 
 brev:
+  sender:
+    name: ${NAME_SENDER}
+    email: ${EMAIL_SENDER}
   apiKey: ${API_KEY_BREVO}
   url: https://api.brevo.com
 

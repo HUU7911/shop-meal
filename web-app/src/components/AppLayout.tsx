@@ -44,6 +44,7 @@ import AuthImage from './AuthImage';
 import Footer from './Footer';
 import LazyOnVisible from './LazyOnVisible';
 import PromoMarquee from './PromoMarquee';
+import NotificationDialog from './notification/NotificationDialog';
 
 // Danh sách bài viết nằm cuối trang chủ: tách chunk riêng và chỉ tải khi cuộn gần tới
 const PostLayout = lazy(() => import('./PostLayout'));
@@ -461,6 +462,10 @@ export default function AppLayout() {
 						</Box>
 						<Box sx={{ display: { xs: 'block', md: 'none' }, flexGrow: 1 }} />
 
+						{/* Thông báo */}
+						<NotificationDialog />
+
+						{/* Giỏ hàng */}
 						<IconButton component={RouterLink} to="/cart" aria-label="Giỏ hàng">
 							<Badge badgeContent={count} color="secondary">
 								<ShoppingBagOutlinedIcon />

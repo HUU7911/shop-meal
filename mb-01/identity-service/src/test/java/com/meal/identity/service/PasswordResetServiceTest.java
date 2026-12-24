@@ -229,7 +229,7 @@ class PasswordResetServiceTest {
         );
 
         NotificationEvent event = captor.getValue();
-        assertEquals("EMAIL", event.getChanel());
+        assertEquals("EMAIL", event.getChannel());
         assertEquals("user@example.com", event.getRecipient());
         assertEquals("Reset Password", event.getSubject());
         assertTrue(event.getBody().matches("Otp: \\d{6}"));

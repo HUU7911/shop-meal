@@ -201,3 +201,21 @@ export interface PostForProduct {
   createdDate?: string;
   modifiedDate?: string;
 }
+
+// Notification
+export type NotificationType =
+    | 'ORDER'
+    | 'ACCOUNT'
+    | 'PAYMENT'
+    | 'PROMOTION'
+    | 'SYSTEM';
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  content: string;
+  type: NotificationType;
+  actionUrl?: string | null;
+  read: boolean;
+  createdAt: string;
+}

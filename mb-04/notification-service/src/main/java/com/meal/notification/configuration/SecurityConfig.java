@@ -17,7 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Autowired
-    private CustomJwtDecode customJwtDecoder;
+    private CustomJwtDecode customJwtDecode;
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http){
@@ -28,7 +28,7 @@ public class SecurityConfig {
 
         http.oauth2ResourceServer(oauth2 ->
                 oauth2.jwt(configurer ->
-                                configurer.decoder(customJwtDecoder)
+                                configurer.decoder(customJwtDecode)
                                         .jwtAuthenticationConverter(jwtAuthenticationConverter()))
                         .authenticationEntryPoint(new JwtAuthenticationEntrypoint())
         );

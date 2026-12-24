@@ -18,6 +18,7 @@ import type {
 	ProfileUpdateRequest,
 	User,
 	UserCreationRequest,
+	AppNotification
 } from './types';
 
 // ---------------- identity-service ----------------
@@ -248,4 +249,12 @@ export const orderApi = {
 	adminUpdateStatus: (id: string, status: OrderStatus) =>
 		unwrap<Order>(api.patch(`/order/admin/${id}/status`, { status })),
 	adminConfirmPayment: (id: string) => unwrap<Order>(api.patch(`/order/admin/${id}/confirm-payment`)),
+};
+
+// ---------------- notification-service ----------------
+export const notificationApi = {
+	list: () => unwrap<AppNotification[]>(api.get('/notification/display')),
+	unreadCount: () => unwrap<number>(api.get('/notification/display/unread-count')),
+	markAsRead: (id: string) => api.patch(`/notification/display/${encodeURIComponent(id)}/read`),
+	markAllAsRead: () => api.patch('/notification/display/read-all'),
 };

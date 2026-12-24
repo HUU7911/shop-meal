@@ -12,6 +12,7 @@ import org.springframework.web.util.HtmlUtils;
 
 import java.text.NumberFormat;
 import java.util.Locale;
+import java.util.Map;
 
 @Slf4j
 @Component
@@ -24,7 +25,7 @@ public class OrderNotificationPublisher {
     public void publishOrderCreated(Order order, String email) {
         try {
             NotificationEvent event = NotificationEvent.builder()
-                    .chanel("EMAIL")
+                    .channel("EMAIL")
                     .recipient(email)
                     .subject("Xác nhận đơn hàng " + order.getOrderCode())
                     .body(buildBody(order))
@@ -38,6 +39,29 @@ public class OrderNotificationPublisher {
                     });
         } catch (Exception e) {
             log.error("publish order notification error, orderCode={}", order.getOrderCode(), e);
+        }
+    }
+
+    public void publishOrderCreatedInApp(Order order) {
+        try {
+            NotificationEvent event = NotificationEvent.builder()
+                    .channel("IN_APP")
+                    .recipient(order.getUserId())   // phải là userId, không phải email
+                    .subject("Đặt hàng thành công")
+                    .body("Đơn hàng " + order.getOrderCode() + " của bạn đã được tạo.")
+                    .parameters(Map.of(
+                            "notificationType", "ORDER",
+                            "actionUrl", "/orders/" + order.getId()))
+                    .build();
+
+            kafkaTemplate.send("order-notification", order.getId(), event)
+                    .whenComplete((result, ex) -> {
+                        if (ex != null) {
+                            log.error("publish in-app notification failed, orderCode={}", order.getOrderCode(), ex);
+                        }
+                    });
+        } catch (Exception e) {
+            log.error("publish in-app notification error, orderCode={}", order.getOrderCode(), e);
         }
     }
 

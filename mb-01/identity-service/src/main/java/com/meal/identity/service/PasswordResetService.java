@@ -72,7 +72,7 @@ public class PasswordResetService {
         revokeExistingResetToken(user.getId());
 
         NotificationEvent event = NotificationEvent.builder()
-                .chanel("EMAIL")
+                .channel("EMAIL")
                 .recipient(email)
                 .subject("Reset Password")
                 .body("Otp: " + otp)
