@@ -11,6 +11,7 @@ import com.meal.contract.event.OrderStatusChangedEvent;
 import com.meal.contract.event.PaymentPaidEvent;
 import com.meal.order.dto.request.BuyNowRequest;
 import com.meal.order.dto.request.CreateOrderRequest;
+import com.meal.order.dto.response.DashboardResponse;
 import com.meal.order.dto.response.OrderItemResponse;
 import com.meal.order.dto.response.OrderResponse;
 import com.meal.order.entity.Order;
@@ -286,6 +287,55 @@ public class OrderService {
         order.setStatus(OrderStatus.CANCELLED);
         publishStatusChanged(order);
         return toResponse(order);
+    }
+
+    /** Số liệu "hôm nay" tính theo giờ Việt Nam, dựa trên thời điểm tạo đơn. */
+    @Transactional(readOnly = true)
+    public DashboardResponse getDashboard() {
+        var zone = java.time.ZoneId.of("Asia/Ho_Chi_Minh");
+        var start = java.time.LocalDate.now(zone).atStartOfDay(zone).toInstant();
+        var today = orderRepository.findByCreatedAtGreaterThanEqualOrderByCreatedAtDesc(start);
+        var paid = today.stream()
+                .filter(o -> o.getPaymentStatus() == PaymentStatus.PAID && o.getStatus() != OrderStatus.CANCELLED)
+                .toList();
+
+        var byHour = today.stream().collect(java.util.stream.Collectors.groupingBy(
+                o -> o.getCreatedAt().atZone(zone).getHour()));
+        int first = byHour.keySet().stream().mapToInt(Integer::intValue).min().orElse(7);
+        int last = byHour.keySet().stream().mapToInt(Integer::intValue).max().orElse(21);
+        var hours = java.util.stream.IntStream.rangeClosed(Math.min(7, first), Math.max(21, last))
+                .mapToObj(h -> {
+                    var list = byHour.getOrDefault(h, java.util.List.of());
+                    var revenue = list.stream()
+                            .filter(paid::contains)
+                            .map(o -> o.getTotalAmount())
+                            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+                    return new com.meal.order.dto.response.DashboardResponse.Hour(h, list.size(), revenue);
+                })
+                .toList();
+
+        var topItems = today.stream()
+                .filter(o -> o.getStatus() != OrderStatus.CANCELLED)
+                .flatMap(o -> o.getItems().stream())
+                .collect(java.util.stream.Collectors.groupingBy(i -> i.getProductId()))
+                .values().stream()
+                .map(items -> new com.meal.order.dto.response.DashboardResponse.TopItem(
+                        items.getFirst().getProductId(),
+                        items.getFirst().getProductName(),
+                        items.stream().mapToLong(i -> i.getQuantity()).sum()))
+                .sorted((a, b) -> Long.compare(b.quantity(), a.quantity()))
+                .limit(5)
+                .toList();
+
+        return new com.meal.order.dto.response.DashboardResponse(
+                paid.stream().map(o -> o.getTotalAmount()).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add),
+                paid.size(),
+                today.size(),
+                orderRepository.countByStatus(OrderStatus.PENDING),
+                orderRepository.countByStatus(OrderStatus.COMPLETED),
+                hours,
+                topItems,
+                today.stream().limit(5).map(this::toResponse).toList());
     }
 
     @Transactional(readOnly = true)

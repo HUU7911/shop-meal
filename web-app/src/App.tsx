@@ -11,8 +11,10 @@ const AppLayout = lazy(() => import('./components/AppLayout'));
 const AuthLayout = lazy(() => import('./pages/auth/AuthLayout'));
 
 // Lazy load Admin pages
+const AdminAdvertisements = lazy(() => import('./pages/admin/AdminAdvertisements'));
 const AdminBanners = lazy(() => import('./pages/admin/AdminBanners'));
 const AdminCategories = lazy(() => import('./pages/admin/AdminCategories'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
 const AdminPosts = lazy(() => import('./pages/admin/AdminPosts'));
 const AdminProducts = lazy(() => import('./pages/admin/AdminProducts'));
@@ -112,13 +114,15 @@ export default function App() {
                     <Route path="admin" element={<AdminLayout />}>
                         <Route
                             index
-                            element={<Navigate to="orders" replace />}
+                            element={<Navigate to="dashboard" replace />}
                         />
 
+                        <Route path="dashboard" element={<AdminDashboard />} />
                         <Route path="orders" element={<AdminOrders />} />
                         <Route path="products" element={<AdminProducts />} />
                         <Route path="categories" element={<AdminCategories />} />
                         <Route path="banners" element={<AdminBanners />} />
+                        <Route path="advertisements" element={<AdminAdvertisements />} />
 
                         <Route element={<RequireAdmin />}>
                             <Route path="posts" element={<AdminPosts />} />

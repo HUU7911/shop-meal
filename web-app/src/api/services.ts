@@ -2,6 +2,8 @@ import { api, unwrap } from './client';
 import type {
 	AddToCartRequest,
 	AuthenticationResponse,
+	Advertisement,
+	Dashboard,
 	Banner,
 	BuyNowRequest,
 	Cart,
@@ -206,6 +208,21 @@ export const bannerApi = {
 	remove: (id: string) => api.delete(`/post/banner/delete/${id}`),
 };
 
+// ---------------- advertisement (post-service) ----------------
+export const adApi = {
+	list: (page = 1, size = 10) =>
+		unwrap<PageResponse<Advertisement>>(api.get('/post/advertisements', { params: { page, size } })),
+	create: (file: File) => {
+		const form = new FormData();
+		form.append('file', file);
+		return unwrap<Advertisement>(api.post('/post/advertisements', form));
+	},
+	/** Chỉ ADMIN. */
+	remove: (id: string) => api.delete(`/post/advertisements/${id}`),
+	/** STAFF/ADMIN xoá quảng cáo do chính mình tải lên. */
+	removeMine: (id: string) => api.delete(`/post/advertisements/my/${id}`),
+};
+
 // ---------------- search-service ----------------
 export type SortOption = 'RELEVANCE' | 'PRICE_ASC' | 'PRICE_DESC';
 
@@ -243,6 +260,7 @@ export const orderApi = {
 		unwrap<PageResponse<Order>>(api.get('/order/my-orders', { params: { page, size } })),
 	get: (id: string) => unwrap<Order>(api.get(`/order/${id}`)),
 	cancel: (id: string) => unwrap<Order>(api.patch(`/order/${id}/cancel`)),
+	adminDashboard: () => unwrap<Dashboard>(api.get('/order/admin/dashboard')),
 	adminList: (page: number, size: number, status?: OrderStatus) =>
 		unwrap<PageResponse<Order>>(api.get('/order/admin', { params: { page, size, status } })),
 	adminUpdateStatus: (id: string, status: OrderStatus) =>

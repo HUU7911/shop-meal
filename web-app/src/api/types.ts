@@ -146,6 +146,17 @@ export interface Order {
   checkoutUrl?: string;
 }
 
+export interface Dashboard {
+  paidRevenue: number;
+  paidOrders: number;
+  todayOrders: number;
+  pendingOrders: number;
+  completedOrders: number;
+  hours: { hour: number; orders: number; revenue: number }[];
+  topItems: { productId: string; name: string; quantity: number }[];
+  latestOrders: Order[];
+}
+
 export interface CreateOrderRequest {
   receiverName: string;
   phone: string;
@@ -174,6 +185,12 @@ export interface BuyNowRequest {
 }
 
 /** post-service: GET /banner/getAll. `url` là ảnh do file-service phục vụ (cần Bearer token). */
+export interface Advertisement {
+  id: string;
+  userId: string;
+  url: string;
+}
+
 export interface Banner {
   id: string;
   url: string;

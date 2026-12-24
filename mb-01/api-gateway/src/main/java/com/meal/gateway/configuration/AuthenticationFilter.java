@@ -51,7 +51,8 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
             "/post/banner/getAll",
             "/payment/paid/payos-webhook",
             "/file/media/download/.*",
-            "/post/getAllPost"
+            "/post/getAllPost",
+            "/post/advertisements"
     };
 
     @Value("${app.api-prefix}")

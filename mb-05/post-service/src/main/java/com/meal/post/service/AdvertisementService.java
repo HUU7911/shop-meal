@@ -42,6 +42,8 @@ public class AdvertisementService {
         Advertisement advertisement = Advertisement.builder()
                 .userId(userId)
                 .url(adUrl.getResults().getUrl())
+                .createdAt(new java.util.Date())
+                .modifiedAt(new java.util.Date())
                 .build();
 
         advertisement = advertisementRepository.save(advertisement);

@@ -29,10 +29,11 @@ import {
 } from '@mui/material';
 import { FormEvent, lazy, Suspense, useEffect, useState } from 'react';
 import { Link as RouterLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { bannerApi } from '../api/services';
-import type { Banner } from '../api/types';
+import { adApi, bannerApi } from '../api/services';
+import type { Advertisement, Banner } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../context/CartContext';
+import AdSlot from './AdSlot';
 import AuthImage from './AuthImage';
 import Footer from './Footer';
 import LazyOnVisible from './LazyOnVisible';
@@ -291,9 +292,30 @@ function PromoSlider() {
 
 /* Khu vực đầu trang chủ: slide banner, bên dưới là danh mục */
 function HomeHero() {
+	const [ads, setAds] = useState<Advertisement[]>([]);
+
+	useEffect(() => {
+		let live = true;
+		adApi
+			.list(1, 10)
+			.then((res) => live && setAds(res.data))
+			.catch((error) => console.error('Không thể tải quảng cáo:', error));
+		return () => {
+			live = false;
+		};
+	}, []);
+
+	const hasAds = ads.length > 0;
+
 	return (
 		<Container maxWidth="lg" sx={{ pt: { xs: 2, md: 3 } }}>
-			<PromoSlider />
+			{/* Máy tính: quảng cáo bên trái banner. Điện thoại: quảng cáo nằm dưới banner */}
+			<Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: hasAds ? '240px minmax(0, 1fr)' : 'minmax(0, 1fr)' } }}>
+				<Box sx={{ minWidth: 0, order: { md: 2 } }}>
+					<PromoSlider />
+				</Box>
+				{hasAds && <AdSlot ads={ads} />}
+			</Box>
 			<PopularCategories />
 		</Container>
 	);
