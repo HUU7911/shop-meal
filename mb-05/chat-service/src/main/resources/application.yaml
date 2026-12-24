@@ -1,0 +1,26 @@
+spring:
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 5000
+  application:
+    name: chat-service
+  mongodb:
+    uri: ${CHAT_DB}
+
+server:
+  port: 8089
+  servlet:
+    context-path: /chat
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${EUREKA}

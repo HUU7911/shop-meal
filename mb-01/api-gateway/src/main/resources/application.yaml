@@ -128,6 +128,13 @@ spring:
               filters:
                 - StripPrefix=2
 
+            - id: chat-service
+              uri: lb://chat-service
+              predicates:
+                - Path=${app.api-prefix}/chat/**
+              filters:
+                - StripPrefix=2
+
 eureka:
   client:
     service-url:
