@@ -431,6 +431,30 @@ services:
     networks:
       - shop-meal
 
+  # Chat-service
+  chat-service:
+    image: shop-meal/chat-service:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_PATH: mb-05/chat-service
+    container_name: chat-service
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      CHAT_DB: mongodb://root:${MONGO_ROOT_PASSWORD:-shopmeal_mongo}@mongodb:27017/chat_db?authSource=admin
+      APP_SOCKET_ALLOWED_ORIGIN: http://localhost
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+    expose:
+      - "8100"
+    networks:
+      - shop-meal
+
   # frontend
   web-app:
     image: shop-meal/web-app:latest
@@ -440,11 +464,13 @@ services:
       args:
         VITE_API_BASE_URL: /api/v1
         VITE_SOCKET_URL: /
+        VITE_CHAT_SOCKET_URL: /
     container_name: shop-web
     restart: unless-stopped
     depends_on:
       - api-gateway
       - order-service
+      - chat-service
     ports:
       - "80:80"
     networks:

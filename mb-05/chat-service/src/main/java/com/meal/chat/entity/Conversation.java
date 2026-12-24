@@ -1,33 +1,39 @@
 package com.meal.chat.entity;
 
+import java.time.Instant;
+
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.MongoId;
-
-import java.time.Instant;
-import java.util.List;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Document(collection = "conversations")
+@Document("support_conversations")
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Conversation {
 
-    @MongoId
+    @Id
     String id;
 
-    String userId;
+    String customerId;
+    String customerName;
+    String customerAvatar;
 
-    String type;
+    String staffId;
+    String staffName;
 
-    String participantsHash;
+    ConversationStatus status;
 
-    List<ParticipantInfo> participants;
+    // true: WAITING hoặc ASSIGNED
+    // false: CLOSED
+    @Builder.Default
+    boolean active = true;
+
+    String lastMessage;
 
     Instant createdDate;
-
     Instant modifiedDate;
 }

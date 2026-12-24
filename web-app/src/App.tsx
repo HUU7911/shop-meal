@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { RequireAdmin, RequireAuth, RequireStaff } from './auth/Guards';
 
 // Lazy load layouts
+const ChatWidget = lazy(() => import('./components/ChatWidget'));
 const AdminLayout = lazy(() => import('./components/AdminLayout'));
 const AccountLayout = lazy(() => import('./components/AccountLayout'));
 const CartLayout = lazy(() => import('./components/CartLayout'));
@@ -14,6 +15,7 @@ const AuthLayout = lazy(() => import('./pages/auth/AuthLayout'));
 const AdminAdvertisements = lazy(() => import('./pages/admin/AdminAdvertisements'));
 const AdminBanners = lazy(() => import('./pages/admin/AdminBanners'));
 const AdminCategories = lazy(() => import('./pages/admin/AdminCategories'));
+const AdminChat = lazy(() => import('./pages/admin/AdminChat'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
 const AdminPosts = lazy(() => import('./pages/admin/AdminPosts'));
@@ -119,6 +121,7 @@ export default function App() {
 
                         <Route path="dashboard" element={<AdminDashboard />} />
                         <Route path="orders" element={<AdminOrders />} />
+                        <Route path="chat" element={<AdminChat />} />
                         <Route path="products" element={<AdminProducts />} />
                         <Route path="categories" element={<AdminCategories />} />
                         <Route path="banners" element={<AdminBanners />} />
@@ -142,6 +145,9 @@ export default function App() {
                     element={<Navigate to="/admin/posts" replace />}
                 />
             </Routes>
+            <Suspense fallback={null}>
+                <ChatWidget />
+            </Suspense>
         </Suspense>
     );
 }

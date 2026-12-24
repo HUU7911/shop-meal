@@ -1,19 +1,15 @@
 package com.meal.chat.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
-import lombok.*;
-import lombok.experimental.FieldDefaults;
+import jakarta.validation.constraints.Size;
 
-@Data
-@Builder
-@AllArgsConstructor
-@NoArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE)
-public class ChatMessageRequest {
+public record ChatMessageRequest(
 
-    @NotBlank
-    String conversationId;
+        @NotBlank
+        String conversationId,
 
-    @NotBlank
-    String message;
-}
+        @NotBlank
+        @Size(max = 2000)
+        String message
+
+) {}

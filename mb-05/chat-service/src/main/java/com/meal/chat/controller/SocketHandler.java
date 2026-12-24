@@ -8,7 +8,6 @@ import com.corundumstudio.socketio.SocketIOClient;
 import com.corundumstudio.socketio.SocketIOServer;
 import com.corundumstudio.socketio.annotation.OnConnect;
 import com.corundumstudio.socketio.annotation.OnDisconnect;
-import com.meal.chat.repository.ConversationRepository;
 import com.meal.chat.service.IdentityService;
 import com.nimbusds.jwt.SignedJWT;
 import lombok.AccessLevel;
@@ -23,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 public class SocketHandler {
     SocketIOServer server;
     IdentityService identityService;
-    ConversationRepository conversationRepository;
 
     @OnConnect
     public void clientConnected(SocketIOClient client) {
@@ -48,9 +46,7 @@ public class SocketHandler {
             String userId = SignedJWT.parse(token).getJWTClaimsSet().getSubject();
             client.set("userId", userId);
 
-            conversationRepository
-                    .findAllByParticipantIdsContains(userId)
-                    .forEach(conversation -> client.joinRoom(conversation.getId()));
+            client.joinRoom("user:" + userId);
 
             log.info("Client connected: {} (user {})", client.getSessionId(), userId);
         } catch (Exception e) {
@@ -68,7 +64,7 @@ public class SocketHandler {
     public void startServer() {
         server.addListeners(this);
         server.start();
-        log.info("Socket.IO server started on port 8099");
+        log.info("Socket.IO server started on port {}", server.getConfiguration().getPort());
     }
 
     @PreDestroy

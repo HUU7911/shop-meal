@@ -1,32 +1,34 @@
 package com.meal.chat.entity;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import java.time.Instant;
+
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.data.mongodb.core.mapping.MongoId;
-
-import java.time.Instant;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Document(collection = "chat_messages")
+@Document("support_messages")
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class ChatMessage {
 
-    @MongoId
+    @Id
     String id;
 
     @Indexed
     String conversationId;
 
+    String senderId;
+    String senderName;
+
+    // CUSTOMER | STAFF | ADMIN
+    String senderRole;
+
     String message;
 
-    ParticipantInfo sender;
-
-    @Indexed
     Instant createdDate;
 }

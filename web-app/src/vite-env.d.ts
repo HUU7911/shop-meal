@@ -5,6 +5,7 @@ interface ImportMetaEnv {
   readonly VITE_GOOGLE_CLIENT_ID?: string;
   readonly VITE_GOOGLE_REDIRECT_URI?: string;
   readonly VITE_SOCKET_URL?: string;
+  readonly VITE_CHAT_SOCKET_URL?: string;
 }
 interface ImportMeta {
   readonly env: ImportMetaEnv;

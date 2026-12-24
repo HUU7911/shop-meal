@@ -1,4 +1,5 @@
 import { connectSocket, disconnectSocket, updateSocketToken } from '../socket/socket';
+import { connectChatSocket, disconnectChatSocket, updateChatSocketToken } from '../socket/chatSocket';
 import { clearImageCache } from '../utils/authImageCache';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AUTH_LOGOUT_EVENT, AUTH_TOKEN_EVENT, tokenStore } from '../api/client';
@@ -74,20 +75,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	useEffect(() => {
 		if (!hasToken) {
 			void disconnectSocket();
+			disconnectChatSocket();
 			return;
 		}
 
+		void connectChatSocket(tokenRef.current ?? '').catch((error) => {
+			console.error('Chat socket connection failed:', error);
+		});
 		void connectSocket(tokenRef.current ?? '').catch((error) => {
 			console.error('Socket connection failed:', error);
 		});
 
 		return () => {
 			void disconnectSocket();
+			disconnectChatSocket();
 		};
 	}, [hasToken]);
 
 	useEffect(() => {
-		if (token) void updateSocketToken(token);
+		if (!token) return;
+		updateChatSocketToken(token);
+		void updateSocketToken(token);
 	}, [token]);
 
 	const login = useCallback(

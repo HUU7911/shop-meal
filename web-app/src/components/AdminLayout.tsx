@@ -1,5 +1,6 @@
 import ArticleIcon from '@mui/icons-material/Article';
 import CampaignIcon from '@mui/icons-material/Campaign';
+import ChatIcon from '@mui/icons-material/Chat';
 import CategoryIcon from '@mui/icons-material/Category';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import GroupIcon from '@mui/icons-material/Group';
@@ -20,6 +21,7 @@ export default function AdminLayout() {
     const items = [
         { to: '/admin/dashboard', label: 'Tổng quan', icon: <DashboardIcon /> },
         { to: '/admin/orders', label: 'Đơn hàng', icon: <ReceiptLongIcon /> },
+        { to: '/admin/chat', label: 'Chat hỗ trợ', icon: <ChatIcon /> },
         { to: '/admin/products', label: 'Thực đơn & Món ăn', icon: <LunchDiningIcon /> },
         { to: '/admin/categories', label: 'Danh mục', icon: <CategoryIcon /> },
         { to: '/admin/banners', label: 'Banner', icon: <ImageIcon /> },

@@ -4,15 +4,18 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
-import org.springframework.data.mongodb.repository.Query;
-import org.springframework.stereotype.Repository;
 
 import com.meal.chat.entity.Conversation;
+import com.meal.chat.entity.ConversationStatus;
 
-@Repository
-public interface ConversationRepository extends MongoRepository<Conversation, String> {
-    Optional<Conversation> findByParticipantsHash(String hash);
+public interface ConversationRepository
+        extends MongoRepository<Conversation, String> {
 
-    @Query("{'participants.userId' : ?0}")
-    List<Conversation> findAllByParticipantIdsContains(String userId);
+    Optional<Conversation> findFirstByCustomerIdAndActiveTrue(String customerId);
+
+    List<Conversation> findByStatusOrderByModifiedDateDesc(ConversationStatus status);
+
+    List<Conversation> findByStaffIdAndStatusOrderByModifiedDateDesc(String staffId, ConversationStatus status);
+
+    List<Conversation> findAllByOrderByModifiedDateDesc();
 }
