@@ -20,6 +20,13 @@ public class OrderAdminController {
 
     OrderService orderService;
 
+    @GetMapping("/dashboard")
+    ApiResponse<com.meal.order.dto.response.DashboardResponse> dashboard() {
+        return ApiResponse.<com.meal.order.dto.response.DashboardResponse>builder()
+                .results(orderService.getDashboard())
+                .build();
+    }
+
     @GetMapping
     ApiResponse<PageResponse<OrderResponse>> getAll(
             @RequestParam(required = false) OrderStatus status,

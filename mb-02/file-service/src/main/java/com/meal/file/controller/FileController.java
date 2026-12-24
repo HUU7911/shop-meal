@@ -6,11 +6,14 @@ import com.meal.file.service.FileService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+
+import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequestMapping("/media")
@@ -36,6 +39,7 @@ public class FileController {
         };
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(fileData.contentType()))
+                .cacheControl(CacheControl.maxAge(30, TimeUnit.DAYS).cachePublic())
                 .body(body);
     }
 

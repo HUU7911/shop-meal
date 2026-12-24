@@ -21,6 +21,6 @@ public interface FileClient {
     @PostMapping(value = "/file/media/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ApiResponse<FileResponse> uploadMedia(@RequestPart("file") MultipartFile file) throws IOException;
 
-    @DeleteMapping("/file/media/delete/{fileName}")
+    @DeleteMapping("/file/media/{fileName}")
     ApiResponse<Void> deleteFile(@PathVariable("fileName") String fileName);
 }

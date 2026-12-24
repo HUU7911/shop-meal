@@ -41,20 +41,19 @@ public class GlobalExceptionHandler {
     ResponseEntity<ApiResponse> handleException(AppException e) {
         ErrorCode errorCode = e.getErrorCode();
         ApiResponse apiResponse = new ApiResponse();
-
         apiResponse.setMessage(errorCode.getMessage());
         apiResponse.setCode(errorCode.getCode());
 
         return ResponseEntity
-                .status(errorCode.getCode())
+                .status(errorCode.getHttpStatusCode())
                 .body(apiResponse);
     }
 
     @ExceptionHandler(value = AccessDeniedException.class)
     ResponseEntity<ApiResponse> handleException(AccessDeniedException e) {
-        ErrorCode errorCode = ErrorCode.UNCATEGORIZED;
+        ErrorCode errorCode = ErrorCode.ACCESS_DENIED;
 
-        return ResponseEntity.status(errorCode.getCode())
+        return ResponseEntity.status(errorCode.getHttpStatusCode())
                 .body(ApiResponse.builder()
                         .code(errorCode.getCode())
                         .message(errorCode.getMessage())

@@ -1,19 +1,18 @@
 package com.meal.file.repository;
 
 import com.meal.file.dto.FileInfo;
+import com.meal.file.exception.AppException;
+import com.meal.file.exception.ErrorCode;
 import com.meal.file.service.ImageConverter;
 import io.minio.GetObjectArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import lombok.RequiredArgsConstructor;
-import lombok.experimental.NonFinal;
 import org.apache.tika.Tika;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.DigestUtils;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
@@ -25,7 +24,13 @@ import java.util.UUID;
 @Repository
 @RequiredArgsConstructor
 public class FileRepository {
+
+    private static final Set<String> SUPPORTED_IMAGE_TYPES = Set.of(
+            "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp"
+    );
+
     private final MinioClient minioClient;
+    private final ImageConverter imageConverter;
 
     @Value("${minio.config.bucket}")
     private String bucket;
@@ -33,42 +38,28 @@ public class FileRepository {
     @Value("${app.file.download-prefix}")
     private String urlPrefix;
 
-    @NonFinal
-    private static final Set<String> SUPPORTED_IMAGE_TYPES = Set.of(
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-            "image/gif",
-            "image/bmp"
-    );
-
-    @Autowired
-    private final ImageConverter imageConverter;
-
     public FileInfo store(MultipartFile file) throws Exception {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("File must not be empty");
         }
 
-        boolean isImage = isImage(file);
+        String mimeType = detectMimeType(file);
+        if (!SUPPORTED_IMAGE_TYPES.contains(mimeType)) {
+            throw new AppException(ErrorCode.INVALID_FILE);
+        }
 
-        String extension = StringUtils.getFilenameExtension(file.getOriginalFilename());
-        String fileName = UUID.randomUUID() + (isImage ? ".webp" : extension == null ? "" : "." + extension);
+        boolean isGif = "image/gif".equals(mimeType);
+        String fileName = UUID.randomUUID() + (isGif ? ".gif" : ".webp");
         String objectKey = "products/" + fileName;
-
-        String contentType;
+        String contentType = isGif ? mimeType : "image/webp";
         byte[] fileBytes;
 
-        if (isImage) {
+        if (isGif) {
+            fileBytes = file.getBytes();
+        } else {
             try (InputStream input = file.getInputStream()) {
                 fileBytes = imageConverter.convertToWebP(input);
             }
-            contentType = "image/webp";
-        } else {
-            fileBytes = file.getBytes();
-            contentType = file.getContentType() != null
-                    ? file.getContentType()
-                    : "application/octet-stream";
         }
 
         String md5Checksum = DigestUtils.md5DigestAsHex(fileBytes);
@@ -77,7 +68,7 @@ public class FileRepository {
             minioClient.putObject(PutObjectArgs.builder()
                     .bucket(bucket)
                     .object(objectKey)
-                    .stream(input, (long) fileBytes.length, (long)-1)
+                    .stream(input, (long) fileBytes.length, (long) -1)
                     .contentType(contentType)
                     .build());
         }
@@ -96,23 +87,19 @@ public class FileRepository {
         return minioClient.getObject(GetObjectArgs.builder()
                 .bucket(bucket)
                 .object(objectKey)
-                .build()
-        );
+                .build());
     }
 
     public void remove(String objectKey) throws Exception {
-        minioClient.removeObject(
-                RemoveObjectArgs.builder()
-                        .bucket(bucket)
-                        .object(objectKey)
-                        .build()
-        );
+        minioClient.removeObject(RemoveObjectArgs.builder()
+                .bucket(bucket)
+                .object(objectKey)
+                .build());
     }
 
-    private boolean isImage(MultipartFile file) throws IOException {
+    private String detectMimeType(MultipartFile file) throws IOException {
         try (InputStream input = file.getInputStream()) {
-            String mimeType = new Tika().detect(input);
-            return SUPPORTED_IMAGE_TYPES.contains(mimeType);
+            return new Tika().detect(input);
         }
     }
 }
