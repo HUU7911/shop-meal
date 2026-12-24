@@ -189,17 +189,25 @@ public class FoodService {
                 .id(id)
                 .build();
 
-        postClient.deleteProduct(id);
+        try {
+            postClient.deleteProduct(id);
+        } catch (Exception e) {
+            log.error("Could not delete posts of product {}", id, e);
+        }
 
         publishProductEvent(productEvent);
     }
 
     private void publishProductEvent(ProductEvent productEvent) {
         try {
-            kafkaTemplate.send("product-event", productEvent);
-            log.info("publish product event success: {}", productEvent);
-        }catch (Exception e){
-            throw new AppException(ErrorCode.KAFKA_NO_AVAILABLE);
+            kafkaTemplate.send("product-event", productEvent)
+                    .whenComplete((result, e) -> {
+                        if (e != null) {
+                            log.error("Publish product event failed: {}", productEvent, e);
+                        }
+                    });
+        } catch (Exception e) {
+            log.error("Publish product event failed: {}", productEvent, e);
         }
     }
 }

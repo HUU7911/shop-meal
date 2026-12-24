@@ -35,9 +35,9 @@ public class CacheConfig {
         Map<String, RedisCacheConfiguration> cacheConfigurations = new HashMap<>();
 
         cacheConfigurations.put("profile", config.entryTtl(Duration.ofMinutes(10)));
-        cacheConfigurations.put("avatar", config.entryTtl(Duration.ofMinutes(10)));
 
         return RedisCacheManager.builder(factory)
+                .cacheDefaults(config)
                 .withInitialCacheConfigurations(cacheConfigurations)
                 .build();
     }

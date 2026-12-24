@@ -1,5 +1,6 @@
 package com.meal.search.kafka;
 
+import org.springframework.cache.annotation.CacheEvict;
 import com.meal.even.dto.CategoryEvent;
 import com.meal.even.dto.ProductEvent;
 import com.meal.search.document.CategoryDocument;
@@ -25,6 +26,7 @@ public class KafkaConsumer {
 
     ProductSearchRepository productSearchRepository;
 
+    @CacheEvict(cacheNames = "search", allEntries = true)
     @KafkaListener(
             topics = "${app.kafka.product-topic:product-event}",
             groupId = "${spring.kafka.consumer.group-id:search-service}")

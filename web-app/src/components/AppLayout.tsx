@@ -3,14 +3,9 @@ import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ClearIcon from '@mui/icons-material/Clear';
-import EmojiFoodBeverageIcon from '@mui/icons-material/EmojiFoodBeverage';
-import FastfoodIcon from '@mui/icons-material/Fastfood';
-import LocalCafeIcon from '@mui/icons-material/LocalCafe';
 import LogoutIcon from '@mui/icons-material/Logout';
 import PersonIcon from '@mui/icons-material/Person';
-import RamenDiningIcon from '@mui/icons-material/RamenDining';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
-import RiceBowlIcon from '@mui/icons-material/RiceBowl';
 import SearchIcon from '@mui/icons-material/Search';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import {
@@ -19,7 +14,6 @@ import {
 	Badge,
 	Box,
 	Button,
-	ButtonBase,
 	Container,
 	Divider,
 	IconButton,
@@ -33,31 +27,22 @@ import {
 	Typography,
 	useMediaQuery,
 } from '@mui/material';
-import { ElementType, FormEvent, lazy, Suspense, useEffect, useState } from 'react';
+import { FormEvent, lazy, Suspense, useEffect, useState } from 'react';
 import { Link as RouterLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { bannerApi, productApi } from '../api/services';
+import { bannerApi } from '../api/services';
 import type { Banner } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../context/CartContext';
-import { categoryLabel } from '../utils/format';
 import AuthImage from './AuthImage';
 import Footer from './Footer';
 import LazyOnVisible from './LazyOnVisible';
+import PopularCategories from './PopularCategories';
 import PromoMarquee from './PromoMarquee';
 
 // Danh sách bài viết nằm cuối trang chủ: tách chunk riêng và chỉ tải khi cuộn gần tới
 const PostLayout = lazy(() => import('./PostLayout'));
 
 const CARD_SHADOW = '0 1px 2px rgba(20,60,45,.06), 0 8px 24px rgba(20,60,45,.12)';
-
-const CATEGORY_ICON: Record<string, ElementType> = {
-	CAFE: LocalCafeIcon,
-	NOODLE: RamenDiningIcon,
-	RICE: RiceBowlIcon,
-	MILK_TEA: EmojiFoodBeverageIcon,
-};
-
-const DEFAULT_CATEGORIES = ['CAFE', 'NOODLE', 'RICE', 'MILK_TEA'];
 
 function SearchBox() {
 	const navigate = useNavigate();
@@ -118,74 +103,6 @@ function SearchBox() {
 				}}
 			/>
 		</Box>
-	);
-}
-
-function CategorySidebar() {
-	const navigate = useNavigate();
-	const [params] = useSearchParams();
-	const active = params.get('category') ?? '';
-	const [names, setNames] = useState<string[]>(DEFAULT_CATEGORIES);
-
-	useEffect(() => {
-		let live = true;
-		productApi
-			.categories()
-			.then((list) => live && list.length > 0 && setNames(list.map((c) => c.name)))
-			.catch(() => undefined);
-		return () => {
-			live = false;
-		};
-	}, []);
-
-	return (
-		<Paper
-			variant="outlined"
-			component="nav"
-			aria-label="Danh mục món ăn"
-			sx={{
-				display: { xs: 'none', md: 'flex' },
-				flexDirection: 'column',
-				justifyContent: 'flex-start',
-				borderRadius: 2,
-				boxShadow: CARD_SHADOW,
-				py: 1,
-				px: 0.5,
-				overflowY: 'auto',
-				maxHeight: 320,
-			}}
-		>
-			{names.map((name) => {
-				const Icon = CATEGORY_ICON[name] ?? FastfoodIcon;
-				const selected = active === name;
-				return (
-					<ButtonBase
-						key={name}
-						onClick={() => navigate(selected ? '/' : `/?category=${encodeURIComponent(name)}`)}
-						sx={{
-							display: 'flex',
-							alignItems: 'center',
-							gap: 1.5,
-							width: '100%',
-							px: 1.5,
-							py: 1.1,
-							borderRadius: 2.5,
-							justifyContent: 'flex-start',
-							textAlign: 'left',
-							color: selected ? 'primary.main' : 'text.primary',
-							bgcolor: selected ? 'action.selected' : 'transparent',
-							'&:hover': { bgcolor: 'action.hover', color: 'primary.main' },
-						}}
-					>
-						<Icon fontSize="small" color="primary" />
-						<Typography variant="body2" fontWeight={selected ? 700 : 500} sx={{ flexGrow: 1 }}>
-							{categoryLabel(name)}
-						</Typography>
-						<ChevronRightIcon fontSize="small" sx={{ color: 'text.disabled' }} />
-					</ButtonBase>
-				);
-			})}
-		</Paper>
 	);
 }
 
@@ -372,23 +289,12 @@ function PromoSlider() {
 	);
 }
 
-/* Khu vực đầu trang chủ: [Sidebar danh mục | Slide banner] */
+/* Khu vực đầu trang chủ: slide banner, bên dưới là danh mục */
 function HomeHero() {
 	return (
 		<Container maxWidth="lg" sx={{ pt: { xs: 2, md: 3 } }}>
-			<Box
-				sx={{
-					display: 'grid',
-					gridTemplateColumns: { xs: '1fr', md: '240px minmax(0, 1fr)' },
-					gap: 2,
-					alignItems: 'stretch',
-				}}
-			>
-				<CategorySidebar />
-				<Box sx={{ minWidth: 0 }}>
-					<PromoSlider />
-				</Box>
-			</Box>
+			<PromoSlider />
+			<PopularCategories />
 		</Container>
 	);
 }
@@ -579,7 +485,7 @@ export default function AppLayout() {
 				</Container>
 			</AppBar>
 
-			{/* Slide + danh mục + banner nhỏ, chỉ ở trang chủ */}
+			{/* Banner + danh mục, chỉ ở trang chủ */}
 			{isHome && <HomeHero />}
 
 			{/* Nội dung trang: danh sách card sản phẩm nằm ở đây */}

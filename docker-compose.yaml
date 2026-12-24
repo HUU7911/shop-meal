@@ -9,7 +9,7 @@ x-backend-env: &backend-env
   SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
 
 services:
-# Database and tech
+  # Database and tech
   mysql:
     image: mysql:8.4
     container_name: shop-mysql
@@ -55,7 +55,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:

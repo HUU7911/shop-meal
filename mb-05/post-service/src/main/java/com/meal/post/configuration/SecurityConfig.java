@@ -31,12 +31,16 @@ public class SecurityConfig {
             "/delete/product/{productId}",
     };
 
+    private final String [] GET_PUBLIC = {
+            "/banner/getAll", "/getAllPost", "/advertisements"
+    };
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(authorizeRequests ->
                 authorizeRequests
                         .requestMatchers(AUTH_ENDPOINT).hasAnyRole(RoleDefine.ADMIN.name(), RoleDefine.STAFF.name())
-                        .requestMatchers(HttpMethod.GET, "/banner/getAll", "/getAllPost").permitAll()
+                        .requestMatchers(HttpMethod.GET, GET_PUBLIC).permitAll()
                         .anyRequest().authenticated());
 
         http.oauth2ResourceServer(oauth2 ->

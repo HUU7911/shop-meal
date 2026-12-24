@@ -51,7 +51,7 @@ public class PasswordResetService {
     KafkaTemplate<String, NotificationEvent> kafkaTemplate;
 
     public void forgotPassword(ForgotPasswordRequest request) {
-        String email = request.getEmail();
+        String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
 
         Boolean acquired = redisTemplate.opsForValue()
                 .setIfAbsent(COOLDOWN_PREFIX + email, "1", REQUEST_COOLDOWN);

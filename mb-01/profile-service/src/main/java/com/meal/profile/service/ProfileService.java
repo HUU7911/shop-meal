@@ -1,5 +1,7 @@
 package com.meal.profile.service;
 
+import lombok.experimental.NonFinal;
+import org.springframework.transaction.annotation.Transactional;
 import com.meal.profile.dto.request.ProfileCreationRequest;
 import com.meal.profile.dto.request.ProfileUpdateRequest;
 import com.meal.profile.dto.response.ProfileResponse;
@@ -9,11 +11,9 @@ import com.meal.profile.exception.ErrorCode;
 import com.meal.profile.mapper.ProfileMapper;
 import com.meal.profile.repository.ProfileRepository;
 import com.meal.profile.repository.httpclient.FileClient;
-import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.access.prepost.PreAuthorize;

@@ -93,7 +93,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const login = useCallback(
 		async (username: string, password: string) => {
 			const res = await authApi.login(username, password);
+			setProfile(null);
 			applyToken(res.token);
+		},
+		[applyToken],
+	);
+
+	const loginWithToken = useCallback(
+		(t: string) => {
+			setProfile(null);
+			applyToken(t);
 		},
 		[applyToken],
 	);
@@ -119,12 +128,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			isAdmin: !!info?.roles.includes('ADMIN'),
 			isStaff: !!info && (info.roles.includes('ADMIN') || info.roles.includes('STAFF')),
 			login,
-			loginWithToken: applyToken,
+			loginWithToken,
 			logout,
 			reloadProfile,
 			setProfile,
 		}),
-		[token, info, profile, login, applyToken, logout, reloadProfile],
+		[token, info, profile, login, loginWithToken, logout, reloadProfile],
 	);
 
 	return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

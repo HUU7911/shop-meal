@@ -37,6 +37,7 @@ public class CacheConfig {
         redisCacheConfigurations.put("search", config.entryTtl(Duration.ofMinutes(10)));
 
         return RedisCacheManager.builder(factory)
+                .cacheDefaults(config)
                 .withInitialCacheConfigurations(redisCacheConfigurations)
                 .build();
     }

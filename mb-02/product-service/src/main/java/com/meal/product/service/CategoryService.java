@@ -35,7 +35,7 @@ public class CategoryService {
         );
     }
 
-    @CacheEvict(cacheNames = "categories", allEntries = true)
+    @CacheEvict(cacheNames = {"categories", "products", "productList"}, allEntries = true)
     public CategoryResponse update(String name, CategoryUpdateRequest request) {
         var category = categoryRepository.findById(name).orElseThrow(
                 () -> new AppException(ErrorCode.ACCESS_DENIED));
@@ -54,7 +54,7 @@ public class CategoryService {
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    @CacheEvict(cacheNames = "categories", allEntries = true)
+    @CacheEvict(cacheNames = {"categories", "products", "productList"}, allEntries = true)
     public void deleteById(String id) {
         categoryRepository.deleteById(id);
     }

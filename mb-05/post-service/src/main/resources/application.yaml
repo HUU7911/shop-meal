@@ -14,11 +14,6 @@ spring:
       port: 6379
   mongodb:
     uri: ${POST_DB}
-  cache:
-    type: redis
-    redis:
-      time-to-live: 10m
-      cache-null-values: false
   servlet:
     multipart:
       max-file-size: 10MB
