@@ -9,9 +9,11 @@ import com.meal.profile.exception.ErrorCode;
 import com.meal.profile.mapper.ProfileMapper;
 import com.meal.profile.repository.ProfileRepository;
 import com.meal.profile.repository.httpclient.FileClient;
+import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.experimental.NonFinal;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,6 +32,10 @@ public class ProfileService {
     ProfileMapper profileMapper;
     ProfileRepository profileRepository;
     FileClient fileClient;
+
+    @NonFinal
+    final String CURRENT_USER =
+            "T(org.springframework.security.core.context.SecurityContextHolder).context.authentication.name";
 
     public ProfileResponse createProfile(ProfileCreationRequest request) {
         Profile profile = profileMapper.toProfile(request);
@@ -51,7 +57,7 @@ public class ProfileService {
         return profileMapper.toProfileResponse(response);
     }
 
-    @Cacheable(cacheNames = "profile")
+    @Cacheable(cacheNames = "profile", key = CURRENT_USER)
     public ProfileResponse getMyProfile() {
         String userId = SecurityContextHolder.getContext().getAuthentication().getName();
 
@@ -62,6 +68,7 @@ public class ProfileService {
         return profileMapper.toProfileResponse(profile);
     }
 
+    @CacheEvict(cacheNames = "profile", key = CURRENT_USER)
     public ProfileResponse updateProfile(ProfileUpdateRequest request) {
         var userId = SecurityContextHolder.getContext().getAuthentication().getName();
 
@@ -74,8 +81,7 @@ public class ProfileService {
         return profileMapper.toProfileResponse(profileRepository.save(profile));
     }
 
-    @CacheEvict(cacheNames = "profiles",
-            key = "T(org.springframework.security.core.context.SecurityContextHolder).context.authentication.name")
+    @CacheEvict(cacheNames = "profile", key = CURRENT_USER)
     public ProfileResponse uploadAvatar(MultipartFile file) throws IOException {
         String userId = SecurityContextHolder.getContext().getAuthentication().getName();
 
@@ -91,6 +97,8 @@ public class ProfileService {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    @CacheEvict(cacheNames = "profile", key = "#p0")
     public void deleteProfile(String userId) {
         profileRepository.deleteByUserId(userId);
     }
