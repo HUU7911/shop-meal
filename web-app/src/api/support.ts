@@ -45,6 +45,10 @@ export const supportApi = {
     open: () =>
         unwrap<Conversation>(api.post(`${base}/conversations`)),
 
+    // CUSTOMER: phiên đang mở (không tạo mới)
+    current: () =>
+        unwrap<Conversation | null>(api.get(`${base}/conversations/current`)),
+
     // STAFF / ADMIN
     waiting: () =>
         unwrap<Conversation[]>(api.get(`${base}/conversations/waiting`)),

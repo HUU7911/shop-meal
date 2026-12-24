@@ -11,8 +11,6 @@ import java.text.ParseException;
 
 @Configuration
 public class CustomJwtDecode implements JwtDecoder {
-
-    @NullMarked
     @Override
     public Jwt decode(String token) throws JwtException {
         try {

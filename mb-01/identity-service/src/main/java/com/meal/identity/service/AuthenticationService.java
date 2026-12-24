@@ -84,7 +84,7 @@ public class AuthenticationService {
         boolean isValid = true;
 
         try {
-            verifyToken(token, true);
+            verifyToken(token, false);
         }catch (Exception e) {
             isValid = false;
         }
@@ -112,12 +112,12 @@ public class AuthenticationService {
             Set<Role> roles = new HashSet<>();
             roleRepository.findById(RoleDefine.USER.name()).ifPresent(roles::add);
             user = userRepository.save(User.builder()
-                            .username(userInfo.getName())
-                            .password(passwordEncoder.encode(userInfo.getFamilyName()))
-                            .firstName(userInfo.getFamilyName())
-                            .lastName(userInfo.getGivenName())
-                            .email(userInfo.getEmail())
-                            .roles(roles)
+                    .username(userInfo.getName())
+                    .password(passwordEncoder.encode(userInfo.getFamilyName()))
+                    .firstName(userInfo.getFamilyName())
+                    .lastName(userInfo.getGivenName())
+                    .email(userInfo.getEmail())
+                    .roles(roles)
                     .build());
 
             profileClient.create(ProfileCreationRequest.builder()
@@ -247,11 +247,11 @@ public class AuthenticationService {
 
         Date expiryTime = (isRefresh)
                 ? new Date(signedJWT
-                    .getJWTClaimsSet()
-                    .getIssueTime()
-                    .toInstant()
-                    .plus(REFRESHABLE_DURATION, ChronoUnit.SECONDS)
-                    .toEpochMilli())
+                .getJWTClaimsSet()
+                .getIssueTime()
+                .toInstant()
+                .plus(REFRESHABLE_DURATION, ChronoUnit.SECONDS)
+                .toEpochMilli())
                 : signedJWT.getJWTClaimsSet().getExpirationTime();
 
         var verified = signedJWT.verify(verifier);

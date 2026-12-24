@@ -18,7 +18,8 @@ public enum ErrorCode {
     CONVERSATION_ALREADY_CLAIMED(1004, "conversation already claimed", HttpStatus.CONFLICT),
     CONVERSATION_CLOSED(1005, "conversation closed", HttpStatus.CONFLICT),
     CONVERSATION_NOT_WAITING(1006, "conversation is not waiting", HttpStatus.CONFLICT),
-    MESSAGE_EMPTY(1007, "message cannot be empty", HttpStatus.BAD_REQUEST);
+    MESSAGE_EMPTY(1007, "message cannot be empty", HttpStatus.BAD_REQUEST),
+    MESSAGE_TOO_LONG(1008, "message is too long", HttpStatus.BAD_REQUEST);
     ;
 
     private int code;

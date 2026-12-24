@@ -10,6 +10,7 @@ import com.corundumstudio.socketio.annotation.OnConnect;
 import com.corundumstudio.socketio.annotation.OnDisconnect;
 import com.meal.chat.service.IdentityService;
 import com.nimbusds.jwt.SignedJWT;
+import java.util.Arrays;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -43,10 +44,18 @@ public class SocketHandler {
                 return;
             }
 
-            String userId = SignedJWT.parse(token).getJWTClaimsSet().getSubject();
+            var claims = SignedJWT.parse(token).getJWTClaimsSet();
+            String userId = claims.getSubject();
             client.set("userId", userId);
 
             client.joinRoom("user:" + userId);
+
+            // Nhân viên vào room "staff" để nhận thông báo hàng đợi
+            String scope = claims.getStringClaim("scope");
+            if (scope != null && Arrays.stream(scope.split("[,\\s]+"))
+                    .anyMatch(s -> s.equals("ROLE_STAFF") || s.equals("ROLE_ADMIN"))) {
+                client.joinRoom("staff");
+            }
 
             log.info("Client connected: {} (user {})", client.getSessionId(), userId);
         } catch (Exception e) {

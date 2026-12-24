@@ -9,7 +9,7 @@ import {
 import { useRef, useState } from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import { getErrorMessage } from '../api/client';
-import {supportApi, type Conversation} from '../api/support';
+import {supportApi, type Conversation, type SupportMessage} from '../api/support';
 import { useAuth } from '../auth/AuthContext';
 import { useChatSocket } from '../hooks/useChatSocket';
 import ChatPanel from './ChatPanel';
@@ -18,7 +18,9 @@ function Widget() {
 
     const navigate = useNavigate();
 
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, info } = useAuth();
+
+    const [unread, setUnread] = useState(0);
 
     const [open, setOpen] = useState(false);
 
@@ -39,6 +41,7 @@ function Widget() {
         }
 
         setOpen(true);
+        setUnread(0);
 
         // Đang có conversation hoạt động thì sử dụng lại.
         if (
@@ -87,6 +90,24 @@ function Widget() {
         }
     );
 
+    useChatSocket<SupportMessage>('support:message', (message) => {
+        if (!open && message.senderId !== info?.userId) {
+            setUnread(n => n + 1);
+        }
+    });
+
+    // Mất mạng rồi kết nối lại: đồng bộ trạng thái phiên
+    useChatSocket('connect', () => {
+        if (!conversation || conversation.status === 'CLOSED') return;
+        const id = conversation.id;
+        supportApi.current()
+            .then(current => setConversation(old => {
+                if (old?.id !== id) return old;
+                return current?.id === id ? current : { ...old, status: 'CLOSED', active: false };
+            }))
+            .catch(e => setError(getErrorMessage(e)));
+    });
+
     if (!open) {
 
         return (
@@ -101,7 +122,7 @@ function Widget() {
                     zIndex: 1300
                 }}
             >
-                Chat với shop
+                Chat với shop{unread > 0 ? ` (${unread} tin mới)` : ''}
             </Fab>
         );
     }

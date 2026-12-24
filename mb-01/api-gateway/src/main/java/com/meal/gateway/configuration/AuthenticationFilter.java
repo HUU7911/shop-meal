@@ -39,6 +39,8 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
     final String[] PUBLIC_ENDPOINT = {
             "/identity/users/create",
             "/identity/auth/login",
+            "/identity/auth/refresh",
+            "/identity/auth/logout",
             "/identity/auth/introspect",
             "/identity/auth/forgot-password",
             "/identity/auth/reset-password",

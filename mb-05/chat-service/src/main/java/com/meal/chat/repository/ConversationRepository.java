@@ -8,8 +8,7 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import com.meal.chat.entity.Conversation;
 import com.meal.chat.entity.ConversationStatus;
 
-public interface ConversationRepository
-        extends MongoRepository<Conversation, String> {
+public interface ConversationRepository extends MongoRepository<Conversation, String> {
 
     Optional<Conversation> findFirstByCustomerIdAndActiveTrue(String customerId);
 
@@ -18,4 +17,6 @@ public interface ConversationRepository
     List<Conversation> findByStaffIdAndStatusOrderByModifiedDateDesc(String staffId, ConversationStatus status);
 
     List<Conversation> findAllByOrderByModifiedDateDesc();
+
+    List<Conversation> findByStaffIdOrderByModifiedDateDesc(String staffId);
 }
