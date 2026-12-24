@@ -24,10 +24,9 @@ public class PaymentExpirationScheduler {
 
     @Scheduled(fixedDelay = 60_000)
     public void expirePendingPayments() {
-        List<Payment> due = paymentRepository
-                .findTop100ByStatusAndExpiredAtBeforeOrderByExpiredAtAsc(
-                        PaymentStatus.PENDING,
-                        LocalDateTime.now().minusMinutes(PaymentService.EXPIRE_GRACE_MINUTES));
+        List<Payment> due = paymentRepository.findTop100ByStatusAndExpiredAtBeforeOrderByExpiredAtAsc(
+                PaymentStatus.PENDING,
+                LocalDateTime.now().minusMinutes(PaymentService.EXPIRE_GRACE_MINUTES));
 
         for (Payment payment : due) {
             try {

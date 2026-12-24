@@ -32,6 +32,6 @@ payos:
   client-id: ${PAYOS_CLIENT_ID}
   api-key: ${PAYOS_API_KEY}
   checksum-key: ${PAYOS_CHECKSUM_KEY}
-  return-url: http://localhost:5173/payment/success
-  cancel-url: http://localhost:5173/payment/cancel
+  return-url: ${RETURN_URL}
+  cancel-url: ${CANCEL_URL}
   expire-minutes: 15

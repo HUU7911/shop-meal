@@ -66,7 +66,7 @@ public class PaymentService {
     private String returnUrl;
 
     @NonFinal
-    @Value("${payos.expire-minutes:15}")
+    @Value("${payos.expire-minutes}")
     private long expireMinutes;
 
     @Transactional
