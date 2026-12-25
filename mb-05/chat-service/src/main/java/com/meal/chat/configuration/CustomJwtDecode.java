@@ -19,11 +19,11 @@ public class CustomJwtDecode implements JwtDecoder {
             return new Jwt(token,
                     signedJWT.getJWTClaimsSet().getIssueTime().toInstant(),
                     signedJWT.getJWTClaimsSet().getExpirationTime().toInstant(),
-                    signedJWT.getJWTClaimsSet().getClaims(),
-                    signedJWT.getHeader().toJSONObject()
+                    signedJWT.getHeader().toJSONObject(),
+                    signedJWT.getJWTClaimsSet().getClaims()
             );
         } catch (ParseException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("invalid token: " + e.getMessage());
         }
     }
 }

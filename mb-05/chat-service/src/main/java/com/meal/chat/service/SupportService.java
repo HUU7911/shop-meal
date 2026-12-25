@@ -13,6 +13,7 @@ import com.meal.chat.exception.ErrorCode;
 import com.meal.chat.repository.ChatMessageRepository;
 import com.meal.chat.repository.ConversationRepository;
 import com.meal.chat.repository.httpclient.ProfileClient;
+import com.meal.contract.constant.RoleDefine;
 import com.meal.contract.dto.ProfileResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -187,7 +188,7 @@ public class SupportService {
         if (!conversation.isActive() || conversation.getStatus() == ConversationStatus.CLOSED) throw new AppException(ErrorCode.CONVERSATION_CLOSED);
         if (!customer && conversation.getStatus() != ConversationStatus.ASSIGNED) throw new AppException(ErrorCode.FORBIDDEN);
 
-        String senderRole = customer ? "CUSTOMER" : admin ? "ADMIN" : "STAFF";
+        String senderRole = customer ? RoleDefine.USER.name() : admin ? RoleDefine.ADMIN.name() : RoleDefine.STAFF.name();
         String senderName = customer ? conversation.getCustomerName() : conversation.getStaffName();
         Instant now = Instant.now();
 

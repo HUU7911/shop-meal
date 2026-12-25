@@ -16,6 +16,10 @@ server:
   servlet:
     context-path: /chat
 
+logging:
+  level:
+    org.springframework.security: TRACE
+
 eureka:
   instance:
     prefer-ip-address: true
