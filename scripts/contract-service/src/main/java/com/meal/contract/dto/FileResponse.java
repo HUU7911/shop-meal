@@ -1,4 +1,4 @@
-package com.meal.profile.dto.response;
+package com.meal.contract.dto;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;

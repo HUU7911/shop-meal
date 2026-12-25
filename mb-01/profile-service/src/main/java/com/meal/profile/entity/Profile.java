@@ -6,6 +6,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -38,8 +39,8 @@ public class Profile {
     @Convert(converter = EncryptConvertor.class)
     String email;
 
-    @Convert(converter = EncryptConvertor.class)
-    String address;
+    @OneToMany
+    Set<Address> address;
 
     @Convert(converter = EncryptConvertor.class)
     String avatar;

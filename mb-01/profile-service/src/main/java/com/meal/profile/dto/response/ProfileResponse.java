@@ -1,9 +1,11 @@
 package com.meal.profile.dto.response;
 
+import com.meal.profile.entity.Address;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 @Data
 @Builder
@@ -26,7 +28,7 @@ public class ProfileResponse {
 
     String email;
 
-    String address;
+    Set<Address> address;
 
     String avatar;
 
