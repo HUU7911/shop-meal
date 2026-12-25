@@ -64,7 +64,19 @@ export interface FoodPayload {
 	position?: string;
 	timeWork?: string;
 	categories: string[];
+	description?: string;
 }
+
+const toFoodForm = (food: FoodPayload, files: File[]) => {
+	const form = new FormData();
+	Object.entries(food).forEach(([key, value]) => {
+		if (value === undefined || value === null) return;
+		const values = Array.isArray(value) ? value : [value];
+		values.forEach((v) => form.append(key, String(v)));
+	});
+	files.forEach((file) => form.append('images', file));
+	return form;
+};
 
 // Danh mục ít thay đổi và được nhiều component cùng cần (sidebar, trang chủ):
 // dùng chung một request đang chạy + cache ngắn hạn để tránh gọi trùng.
@@ -115,35 +127,13 @@ export const productApi = {
 		unwrap<Category>(api.post('/product/category/create', body)).finally(invalidateCategories),
 	deleteCategory: (name: string) =>
 		api.delete(`/product/category/delete/${encodeURIComponent(name)}`).finally(invalidateCategories),
-	/**
-	 * Gửi multipart gồm 2 phần: `food` (JSON) và `file` (ảnh).
-	 * Backend cần nhận bằng @RequestPart("food") FoodRequest + @RequestPart("file") MultipartFile.
-	 */
-	createFood: (
-		food: FoodPayload,
-		file: File,
-	) => {
-		const form = new FormData();
-		form.append('food', new Blob([JSON.stringify(food)], { type: 'application/json' }));
-		form.append('file', file);
-		return unwrap<Product>(api.post('/product/food/create', form));
-	},
+	/** multipart/form-data: mỗi trường một phần, mỗi ảnh một phần `images` (@ModelAttribute). */
+	createFood: (food: FoodPayload, files: File[]) =>
+		unwrap<Product>(api.post('/product/food/create', toFoodForm(food, files))),
 	deleteFood: (id: string) => api.delete(`/product/food/delete/${id}`),
-	/**
-	 * PUT /food/update/{id} (multipart: `food` JSON + `file`).
-	 * product-service luôn upload lại ảnh khi cập nhật (file không thể bỏ trống dù khai báo required=false),
-	 * và FoodUpdateRequest ghi đè mọi trường -> phải gửi đủ tên, giá, loại, vị trí, giờ bán, danh mục.
-	 */
-	updateFood: (
-		id: string,
-		food: FoodPayload,
-		file: File,
-	) => {
-		const form = new FormData();
-		form.append('food', new Blob([JSON.stringify(food)], { type: 'application/json' }));
-		form.append('file', file);
-		return unwrap<Product>(api.put(`/product/food/update/${id}`, form));
-	},
+	/** Không gửi `images` thì backend giữ nguyên ảnh cũ. Các trường khác phải gửi đủ. */
+	updateFood: (id: string, food: FoodPayload, files: File[]) =>
+		unwrap<Product>(api.put(`/product/food/update/${id}`, toFoodForm(food, files))),
 };
 
 // ---------------- post-service (banner) ----------------

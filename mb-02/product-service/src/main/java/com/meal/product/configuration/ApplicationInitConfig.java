@@ -17,11 +17,11 @@ public class ApplicationInitConfig {
             CategoryRepository categoryRepository) {
         return args -> {
             if (categoryRepository.count() == 0) {
-                service.importCategories();
+//                service.importCategories();
             }
 
             if (foodRepository.count() == 0) {
-                service.importFoods();
+//                service.importFoods();
             }
         };
     }

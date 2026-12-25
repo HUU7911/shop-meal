@@ -26,6 +26,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -176,10 +177,12 @@ public class PostService {
                 .build();
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public void deletePostForProduct(String productId) {
         postForProductRepository.deleteByProductId(productId);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteMyPost() {
         String userId = SecurityContextHolder.getContext().getAuthentication().getName();
         postRepository.deleteById(userId);

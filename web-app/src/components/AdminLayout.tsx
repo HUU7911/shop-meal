@@ -71,13 +71,23 @@ export default function AdminLayout() {
                         <Typography variant="caption" color="text.secondary">Hệ thống quản lý Shop Meal</Typography>
                     </Box>
                     <Button component={RouterLink} to="/" variant="outlined" size="small" startIcon={<StorefrontIcon />}>Về trang bán hàng</Button>
-                    <Avatar sx={{ bgcolor: 'primary.main' }}>
-                        {profile?.avatar ? <AuthImage src={profile.avatar} alt={name} sx={{ width: '100%', height: '100%' }} /> : name.charAt(0).toUpperCase()}
-                    </Avatar>
-                    <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
-                        <Typography variant="body2" fontWeight={700}>{name}</Typography>
-                        <Typography variant="caption" color="text.secondary">{isAdmin ? 'Quản trị viên' : 'Nhân viên'}</Typography>
-                    </Box>
+                    <ButtonBase
+                        component={RouterLink}
+                        to="/profile"
+                        aria-label={`Xem hồ sơ của ${name}`}
+                        sx={{
+                            gap: 1.5, px: 1, py: 0.5, borderRadius: 1, textAlign: 'left',
+                            '&:hover, &.Mui-focusVisible': { bgcolor: 'action.hover' },
+                        }}
+                    >
+                        <Avatar sx={{ bgcolor: 'primary.main' }}>
+                            {profile?.avatar ? <AuthImage src={profile.avatar} alt={name} sx={{ width: '100%', height: '100%' }} /> : name.charAt(0).toUpperCase()}
+                        </Avatar>
+                        <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
+                            <Typography variant="body2" fontWeight={700}>{name}</Typography>
+                            <Typography variant="caption" color="text.secondary">{isAdmin ? 'Quản trị viên' : 'Nhân viên'}</Typography>
+                        </Box>
+                    </ButtonBase>
                 </Box>
                 <Box component="main" sx={{ p: { xs: 1.5, sm: 3 } }}>
                     <Outlet />

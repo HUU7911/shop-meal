@@ -7,7 +7,7 @@ import type { Dashboard } from '../../api/types';
 import OrderStatusChip from '../../components/OrderStatusChip';
 
 const money = (v: number) => `${Number(v).toLocaleString('vi-VN')} ₫`;
-const card = { p: 2, borderRadius: 4 } as const;
+const card = { p: 2, borderRadius: 1 } as const;
 const ORANGE = '#E8833A';
 const GREEN = '#3DA574';
 

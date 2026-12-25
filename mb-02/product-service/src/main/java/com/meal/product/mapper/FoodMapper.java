@@ -12,10 +12,12 @@ import org.mapstruct.MappingTarget;
 public interface FoodMapper {
 
     @Mapping(target = "categories", ignore = true)
+    @Mapping(target = "images", ignore = true)
     Food toFood(FoodRequest request);
 
     FoodResponse toFoodResponse(Food food);
 
     @Mapping(target = "categories", ignore = true)
+    @Mapping(target = "images", ignore = true)
     void updateFood(@MappingTarget Food food, FoodUpdateRequest request);
 }

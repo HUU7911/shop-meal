@@ -30,9 +30,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -48,7 +50,7 @@ public class FoodService {
     KafkaTemplate<String, ProductEvent> kafkaTemplate;
 
     @CacheEvict(cacheNames = "productList", allEntries = true)
-    public FoodResponse createFood(FoodRequest request, MultipartFile file) {
+    public FoodResponse createFood(FoodRequest request) {
         if (foodRepository.existsByName(request.name())){
             throw new AppException(ErrorCode.PRODUCT_EXIST);
         }
@@ -58,8 +60,14 @@ public class FoodService {
         food.setCategories(categories);
         food.setCreatedDate(Instant.now());
 
-        var response = fileClient.upload(file);
-        food.setImages(List.of(response.getResults().getUrl()));
+        if (request.images() == null || request.images().isEmpty()) {
+            throw new AppException(ErrorCode.PRODUCT_IMAGE_REQUIRED);
+        }
+
+        var response = request.images().stream()
+                .map(file -> fileClient.upload(file).getResults().getUrl())
+                .collect(Collectors.toCollection(ArrayList::new));
+        food.setImages(response);
 
         food = foodRepository.save(food);
 
@@ -86,16 +94,26 @@ public class FoodService {
             @CacheEvict(cacheNames = "products", key = "#id"),
             @CacheEvict(cacheNames = "productList", allEntries = true)
     })
-    public FoodResponse updateFood(String id, FoodUpdateRequest request, MultipartFile file) {
+    public FoodResponse updateFood(String id, FoodUpdateRequest request) {
         var food = foodRepository.findById(id).orElseThrow(
                 () -> new AppException(ErrorCode.PRODUCT_NOT_FOUND)
         );
 
         foodMapper.updateFood(food, request);
 
-        var response = fileClient.upload(file);
-        food.setImages(List.of(response.getResults().getUrl()));
+        if (request.categories() != null) {
+            food.setCategories(new HashSet<>(categoryRepository.findAllById(request.categories())));
+        }
 
+        if (request.images() != null) {
+            var images = request.images().stream()
+                    .filter(file -> !file.isEmpty())
+                    .map(file -> fileClient.upload(file).getResults().getUrl())
+                    .collect(Collectors.toCollection(ArrayList::new));
+            if (!images.isEmpty()) {
+                food.setImages(images);
+            }
+        }
         food = foodRepository.save(food);
 
         ProductEvent productEvent = ProductEvent.builder()

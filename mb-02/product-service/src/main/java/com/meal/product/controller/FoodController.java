@@ -24,11 +24,9 @@ public class FoodController {
     FoodService foodService;
 
     @PostMapping(value = "/create", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ApiResponse<FoodResponse> create(
-            @RequestPart("food") FoodRequest food,
-            @RequestPart("file") MultipartFile file) {
+    public ApiResponse<FoodResponse> create(@ModelAttribute FoodRequest food) {
         return ApiResponse.<FoodResponse>builder()
-                .results(foodService.createFood(food, file))
+                .results(foodService.createFood(food))
                 .build();
     }
 
@@ -74,10 +72,9 @@ public class FoodController {
     @PutMapping(value = "/update/{Id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ApiResponse<FoodResponse> updateFood(
             @PathVariable String Id,
-            @RequestPart("food") FoodUpdateRequest request,
-            @RequestPart(value = "file", required = false) MultipartFile file) {
+            @ModelAttribute FoodUpdateRequest request) {
         return ApiResponse.<FoodResponse>builder()
-                .results(foodService.updateFood(Id, request, file))
+                .results(foodService.updateFood(Id, request))
                 .build();
     }
 }

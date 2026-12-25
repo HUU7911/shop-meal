@@ -81,7 +81,7 @@ public class ProductImportService {
                         .description(dto.description())
                         .size(dto.size())
                         .price(dto.price())
-                        .images(dto.images())
+//                        .images(dto.images())
                         .type(dto.type())
                         .createdDate(Objects.nonNull(dto.createdDate()) ? dto.createdDate() : Instant.now())
                         .categories(categories)
