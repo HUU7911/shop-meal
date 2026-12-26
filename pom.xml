@@ -46,6 +46,7 @@
 
         <module>mb-03/cart-service</module>
         <module>mb-03/order-service</module>
+        <module>mb-03/chatbot-ai</module>
 
         <module>mb-04/notification-service</module>
         <module>mb-04/search-service</module>
