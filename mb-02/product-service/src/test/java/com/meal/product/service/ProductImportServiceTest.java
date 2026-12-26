@@ -2,7 +2,6 @@ package com.meal.product.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.meal.even.dto.ProductEvent;
 import com.meal.product.entity.Category;
 import com.meal.product.entity.Food;
 import com.meal.product.repository.CategoryRepository;

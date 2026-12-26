@@ -1,7 +1,7 @@
 package com.meal.search.kafka;
 
-import com.meal.even.dto.CategoryEvent;
-import com.meal.even.dto.ProductEvent;
+import com.meal.contract.event.CategoryEvent;
+import com.meal.contract.event.ProductEvent;
 import com.meal.search.document.ProductDocument;
 import com.meal.search.repository.ProductSearchRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,6 +10,7 @@ import org.mockito.ArgumentCaptor;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -37,7 +38,7 @@ class KafkaConsumerTest {
                 .size(List.of("M", "L"))
                 .price(List.of(new BigDecimal("25000")))
                 .images(List.of("image.jpg"))
-                                .categories(List.of(CategoryEvent.builder().name("CAFE").description("Coffee").build()))
+                .categories(Set.of(CategoryEvent.builder().name("CAFE").description("Coffee").build()))
                 .build();
 
         consumer.consume(event);
@@ -49,7 +50,7 @@ class KafkaConsumerTest {
         assertEquals("Ca phe sua", saved.getName());
         assertEquals("A1", saved.getPosition());
         assertEquals(1, saved.getCategories().size());
-        assertEquals("CAFE", saved.getCategories().get(0).getName());
+        assertEquals("CAFE", saved.getCategories());
     }
 
     @Test

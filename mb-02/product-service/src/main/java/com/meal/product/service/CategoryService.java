@@ -29,7 +29,6 @@ public class CategoryService {
     @CacheEvict(cacheNames = "categories", allEntries = true)
     public CategoryResponse create(CategoryRequest categoryRequest) {
         var category = categoryMapper.toCategory(categoryRequest);
-
         return categoryMapper.toCategoryResponse(
                 categoryRepository.save(category)
         );
@@ -37,12 +36,9 @@ public class CategoryService {
 
     @CacheEvict(cacheNames = {"categories", "products", "productList"}, allEntries = true)
     public CategoryResponse update(String name, CategoryUpdateRequest request) {
-        var category = categoryRepository.findById(name).orElseThrow(
-                () -> new AppException(ErrorCode.ACCESS_DENIED));
-
+        var category = categoryRepository.findById(name).orElseThrow(() -> new AppException(ErrorCode.ACCESS_DENIED));
         categoryMapper.updateCategory(category, request);
         category = categoryRepository.save(category);
-
         return categoryMapper.toCategoryResponse(category);
     }
 

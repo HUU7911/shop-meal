@@ -1,6 +1,5 @@
 package com.meal.product.service;
 
-import com.meal.even.dto.ProductEvent;
 import com.meal.product.constant.Type;
 import com.meal.product.dto.ApiResponse;
 import com.meal.product.dto.PageResponse;

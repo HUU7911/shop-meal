@@ -34,8 +34,8 @@ public class SearchController {
             @RequestParam(required = false) @PositiveOrZero BigDecimal maxPrice,
             @RequestParam(defaultValue = "RELEVANCE") SortOption sort,
             @RequestParam(defaultValue = "0") @Min(0) int page,
-            @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size) {
-
+            @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size
+    ) {
         return ApiResponse.<PageResponse<ProductDocument>>builder()
                 .results(searchService.searchProduct(keyword, category, type, minPrice, maxPrice, sort, page, size))
                 .build();

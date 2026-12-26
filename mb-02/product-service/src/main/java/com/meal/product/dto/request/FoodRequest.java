@@ -16,7 +16,7 @@ public record FoodRequest(
         String description,
         List<String> size,
         List<BigDecimal> price,
-        List<MultipartFile> images,
+        List<String> images,
         Type type,
         Set<String> categories,
         Instant createdDate

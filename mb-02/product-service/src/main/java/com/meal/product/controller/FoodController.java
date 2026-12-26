@@ -8,12 +8,15 @@ import com.meal.product.dto.response.FoodInfoResponse;
 import com.meal.product.dto.response.FoodResponse;
 import com.meal.product.dto.response.FoodSnapshotResponse;
 import com.meal.product.service.FoodService;
+import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/food")
@@ -24,9 +27,12 @@ public class FoodController {
     FoodService foodService;
 
     @PostMapping(value = "/create", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ApiResponse<FoodResponse> create(@ModelAttribute FoodRequest food) {
+    public ApiResponse<FoodResponse> create(
+            @RequestPart("food") @Valid FoodRequest food,
+            @RequestPart("files") List<MultipartFile> files
+    ) {
         return ApiResponse.<FoodResponse>builder()
-                .results(foodService.createFood(food))
+                .results(foodService.createFood(food, files))
                 .build();
     }
 

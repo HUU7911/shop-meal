@@ -8,6 +8,7 @@ import org.springframework.data.elasticsearch.annotations.*;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 @Data
 @Builder
@@ -48,5 +49,5 @@ public class ProductDocument {
     Type type;
 
     @Field(type = FieldType.Object)
-    List<CategoryDocument> categories;
+    Set<CategoryDocument> categories;
 }

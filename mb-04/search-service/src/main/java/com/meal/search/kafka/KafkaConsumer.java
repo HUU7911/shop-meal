@@ -1,8 +1,8 @@
 package com.meal.search.kafka;
 
+import com.meal.contract.event.CategoryEvent;
+import com.meal.contract.event.ProductEvent;
 import org.springframework.cache.annotation.CacheEvict;
-import com.meal.even.dto.CategoryEvent;
-import com.meal.even.dto.ProductEvent;
 import com.meal.search.document.CategoryDocument;
 import com.meal.search.document.ProductDocument;
 import com.meal.search.repository.ProductSearchRepository;
@@ -14,9 +14,10 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -62,15 +63,15 @@ public class KafkaConsumer {
                 .build();
     }
 
-    private List<CategoryDocument> toCategoryDocuments(List<CategoryEvent> categories) {
+    private Set<CategoryDocument> toCategoryDocuments(Set<CategoryEvent> categories) {
         if (Objects.isNull(categories)) {
-            return List.of();
+            return Set.of();
         }
         return categories.stream()
                 .map(c -> CategoryDocument.builder()
                         .name(c.getName())
                         .description(c.getDescription())
                         .build())
-                .toList();
+                .collect(Collectors.toSet());
     }
 }

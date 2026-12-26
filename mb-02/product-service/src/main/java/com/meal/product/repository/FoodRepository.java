@@ -13,8 +13,6 @@ import java.util.Optional;
 public interface FoodRepository extends JpaRepository<Food, String> {
     boolean existsByName(String name);
 
-    @Query(
-            "SELECT new com.meal.product.dto.response.FoodInfoResponse(f.id, f.name) FROM Food f WHERE f.id = :id"
-    )
+    @Query("SELECT new com.meal.product.dto.response.FoodInfoResponse(f.id, f.name) FROM Food f WHERE f.id = :id")
     Optional<FoodInfoResponse> findFoodInfoById(@Param("id") String id);
 }

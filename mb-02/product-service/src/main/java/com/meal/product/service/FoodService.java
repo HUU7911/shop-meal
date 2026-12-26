@@ -1,7 +1,8 @@
 package com.meal.product.service;
 
 import com.meal.contract.common.PageResponse;
-import com.meal.even.dto.ProductEvent;
+import com.meal.contract.event.CategoryEvent;
+import com.meal.contract.event.ProductEvent;
 import com.meal.product.dto.request.FoodRequest;
 import com.meal.product.dto.request.FoodUpdateRequest;
 import com.meal.product.dto.response.FoodInfoResponse;
@@ -50,7 +51,7 @@ public class FoodService {
     KafkaTemplate<String, ProductEvent> kafkaTemplate;
 
     @CacheEvict(cacheNames = "productList", allEntries = true)
-    public FoodResponse createFood(FoodRequest request) {
+    public FoodResponse createFood(FoodRequest request, List<MultipartFile> files) {
         if (foodRepository.existsByName(request.name())){
             throw new AppException(ErrorCode.PRODUCT_EXIST);
         }
@@ -64,13 +65,20 @@ public class FoodService {
             throw new AppException(ErrorCode.PRODUCT_IMAGE_REQUIRED);
         }
 
-        var response = request.images().stream()
+        var response = files.stream()
                 .map(file -> fileClient.upload(file).getResults().getUrl())
                 .collect(Collectors.toCollection(ArrayList::new));
         food.setImages(response);
 
         food = foodRepository.save(food);
 
+        var categoryEvent = food.getCategories().stream().map(category -> {
+            CategoryEvent c = CategoryEvent.builder()
+                    .name(category.getName())
+                    .description(category.getDescription())
+                    .build();
+            return c;
+        }).collect(Collectors.toSet());
         ProductEvent productEvent = ProductEvent.builder()
                 .eventType("CREATED")
                 .id(food.getId())
@@ -82,7 +90,7 @@ public class FoodService {
                 .description(food.getDescription())
                 .images(food.getImages())
                 .position(food.getPosition())
-                .categories(food.getCategories())
+                .categories(categoryEvent)
                 .build();
 
         publishProductEvent(productEvent);
@@ -116,6 +124,14 @@ public class FoodService {
         }
         food = foodRepository.save(food);
 
+        var categoryEvent = food.getCategories().stream().map(category -> {
+            CategoryEvent c = CategoryEvent.builder()
+                    .name(category.getName())
+                    .description(category.getDescription())
+                    .build();
+            return c;
+        }).collect(Collectors.toSet());
+
         ProductEvent productEvent = ProductEvent.builder()
                 .eventType("UPDATE_PRODUCT")
                 .id(food.getId())
@@ -127,7 +143,7 @@ public class FoodService {
                 .images(food.getImages())
                 .position(food.getPosition())
                 .type(food.getType())
-                .categories(food.getCategories())
+                .categories(categoryEvent)
                 .build();
 
         publishProductEvent(productEvent);

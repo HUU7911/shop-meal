@@ -22,7 +22,7 @@ public class SecurityConfig {
     private CustomJwtDecode customJwtDecoder;
 
     @NonFinal
-    private String[] PUBLIC_MATCHERS = new String[]{
+    private final String[] PUBLIC_MATCHERS = new String[]{
             "/product"
     };
 

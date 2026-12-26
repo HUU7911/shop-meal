@@ -2,7 +2,8 @@ package com.meal.product.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.meal.even.dto.ProductEvent;
+import com.meal.contract.event.CategoryEvent;
+import com.meal.contract.event.ProductEvent;
 import com.meal.product.dto.request.CategoryRequest;
 import com.meal.product.dto.request.FoodRequest;
 import com.meal.product.entity.Category;
@@ -81,7 +82,7 @@ public class ProductImportService {
                         .description(dto.description())
                         .size(dto.size())
                         .price(dto.price())
-//                        .images(dto.images())
+                        .images(dto.images())
                         .type(dto.type())
                         .createdDate(Objects.nonNull(dto.createdDate()) ? dto.createdDate() : Instant.now())
                         .categories(categories)
@@ -91,6 +92,13 @@ public class ProductImportService {
             List<Food> savedFoods = foodRepository.saveAll(foods);
 
             for (Food food : savedFoods) {
+                var categoryEvent = food.getCategories().stream().map(category -> {
+                    CategoryEvent c = CategoryEvent.builder()
+                            .name(category.getName())
+                            .description(category.getDescription())
+                            .build();
+                    return c;
+                }).collect(Collectors.toSet());
                 ProductEvent event = ProductEvent.builder()
                         .eventType("CREATED")
                         .id(food.getId())
@@ -102,7 +110,7 @@ public class ProductImportService {
                         .description(food.getDescription())
                         .images(food.getImages())
                         .position(food.getPosition())
-                        .categories(food.getCategories())
+                        .categories(categoryEvent)
                         .build();
 
                 try {
