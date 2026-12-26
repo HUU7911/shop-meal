@@ -24,8 +24,8 @@ public class NotificationController {
     @KafkaListener(topics = {
                     "order-notification",
                     "internal-create-staff",
-                    "create-user"}
-    )
+                    "internal-create-shipper",
+                    "create-user"})
     public void listenCreateOrder(NotificationEvent event) {
         log.info("Receive to notification service: {}", event);
         emailService.sendEmail(SendEmailRequest.builder()

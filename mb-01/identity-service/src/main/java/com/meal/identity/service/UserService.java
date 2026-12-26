@@ -100,7 +100,7 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
         HashSet<Role> roles = new HashSet<>();
-        roleRepository.findById(RoleDefine.STAFF.name()).ifPresent(roles::add);
+        roleRepository.findById(request.getRoles().toString()).ifPresent(roles::add);
         user.setRoles(roles);
 
         user = userRepository.save(user);
