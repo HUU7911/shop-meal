@@ -49,6 +49,7 @@
 
         <module>mb-04/notification-service</module>
         <module>mb-04/search-service</module>
+        <module>mb-04/shipment-service</module>
 
         <module>mb-05/payment-service</module>
         <module>mb-05/post-service</module>

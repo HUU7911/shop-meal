@@ -34,10 +34,11 @@ public class ApplicationInitConfig{
 
     @Bean
     ApplicationRunner applicationRunner(UserRepository userRepository, RoleRepository roleRepository) {
-        return args -> {
+        return _ -> {
               if (userRepository.findByUsername(ADMIN_USERNAME).isEmpty()
                       || roleRepository.findById(RoleDefine.STAFF.name()).isEmpty()
                       || roleRepository.findById(RoleDefine.ADMIN.name()).isEmpty()
+                      || roleRepository.findById(RoleDefine.SHIPPER.name()).isEmpty()
               ) {
                   roleRepository.save(Role.builder()
                           .name(RoleDefine.USER.name())
@@ -48,6 +49,11 @@ public class ApplicationInitConfig{
                   roleRepository.save(Role.builder()
                                   .name(RoleDefine.STAFF.name())
                                   .description("has role staff")
+                          .build());
+
+                  roleRepository.save(Role.builder()
+                                  .name(RoleDefine.SHIPPER.name())
+                                  .description("has role shipper")
                           .build());
 
                   var roleAdmin = roleRepository.save(Role.builder()
