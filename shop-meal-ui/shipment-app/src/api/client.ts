@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosRequestConfig } from 'axios';
+import axios, { AxiosError, type AxiosRequestConfig } from 'axios';
 import type { ApiResponse } from './types';
 import { getRateLimitInfo } from './rateLimit';
 

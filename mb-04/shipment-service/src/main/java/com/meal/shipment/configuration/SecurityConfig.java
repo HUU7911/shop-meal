@@ -26,6 +26,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(request -> request
                         .requestMatchers("/actuator/health/**").permitAll()
                         .requestMatchers("/admin/**").hasAnyRole("ADMIN", "STAFF")
+                        .requestMatchers("/track/**").authenticated()
                         .anyRequest().hasRole(RoleDefine.SHIPPER.name()))
                 .oauth2ResourceServer(
                         oauth2 -> oauth2.jwt(jwtConfigurer

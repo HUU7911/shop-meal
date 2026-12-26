@@ -15,4 +15,5 @@ public interface ShipmentRepository extends JpaRepository<Delivery, Long> {
     Optional<Delivery> findByIdAndDriverId(Long id, String driverId);
     Page<Delivery> findByStatus(DeliveryStatus status, Pageable pageable);
     Page<Delivery> findByDriverId(String driverId, Pageable pageable);
+    Optional<Delivery> findByOrderId(String orderId);
 }
