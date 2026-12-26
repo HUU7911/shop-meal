@@ -455,6 +455,29 @@ services:
     networks:
       - shop-meal
 
+  # Shipment-service
+  shipment-service:
+    image: shop-meal/shipment-service:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE_PATH: mb-04/shipment-service
+    container_name: shipment-service
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      SHIPMENT_URL: jdbc:mysql://mysql:3306/shipment_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+    networks:
+      - shop-meal
+
   # frontend
   web-app:
     image: shop-meal/web-app:latest

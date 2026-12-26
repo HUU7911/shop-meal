@@ -1,5 +1,6 @@
 package com.meal.shipment.configuration;
 
+import com.meal.contract.constant.RoleDefine;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,7 +23,10 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) {
         return httpSecurity
-                .authorizeHttpRequests(request -> request.anyRequest().authenticated())
+                .authorizeHttpRequests(request -> request
+                        .requestMatchers("/actuator/health/**").permitAll()
+                        .requestMatchers("/admin/**").hasAnyRole("ADMIN", "STAFF")
+                        .anyRequest().hasRole(RoleDefine.SHIPPER.name()))
                 .oauth2ResourceServer(
                         oauth2 -> oauth2.jwt(jwtConfigurer
                                         -> jwtConfigurer.decoder(customJwtDecode)
@@ -37,6 +41,7 @@ public class SecurityConfig {
     JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
         jwtGrantedAuthoritiesConverter.setAuthorityPrefix("");
+        jwtGrantedAuthoritiesConverter.setAuthoritiesClaimDelimiter("\\s*,\\s*");
 
         JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
         jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(jwtGrantedAuthoritiesConverter);

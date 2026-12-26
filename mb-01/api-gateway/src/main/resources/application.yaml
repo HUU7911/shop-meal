@@ -135,6 +135,13 @@ spring:
               filters:
                 - StripPrefix=2
 
+            - id: shipment-service
+              uri: lb://shipment-service
+              predicates:
+                - Path=${app.api-prefix}/shipment/**
+              filters:
+                - StripPrefix=2
+
 eureka:
   client:
     service-url:
