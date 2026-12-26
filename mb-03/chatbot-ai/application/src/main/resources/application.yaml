@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: chatbot-ai
+
+server:
+  port: 8092
+  servlet:
+    context-path: /ai
