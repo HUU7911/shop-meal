@@ -1,8 +1,9 @@
 package com.meal.product.service;
 
-import com.meal.product.constant.Type;
-import com.meal.product.dto.ApiResponse;
-import com.meal.product.dto.PageResponse;
+import com.meal.contract.common.ApiResponse;
+import com.meal.contract.common.PageResponse;
+import com.meal.contract.constant.Type;
+import com.meal.contract.event.ProductEvent;
 import com.meal.product.dto.request.FoodRequest;
 import com.meal.product.dto.request.FoodUpdateRequest;
 import com.meal.product.dto.response.FileResponse;
