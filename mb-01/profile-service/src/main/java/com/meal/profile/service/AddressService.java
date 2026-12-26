@@ -7,11 +7,13 @@ import com.meal.profile.exception.AppException;
 import com.meal.profile.exception.ErrorCode;
 import com.meal.profile.mapper.AddressMapper;
 import com.meal.profile.repository.AddressRepository;
+import com.meal.profile.repository.ProfileRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -22,33 +24,48 @@ public class AddressService {
 
     AddressMapper addressMapper;
     AddressRepository addressRepository;
+    ProfileRepository profileRepository;
 
+    @Transactional
     public AddressResponse createAddress(AddressRequest request) {
-        if (addressRepository.existsByAddressDetail(request.getAddressDetail())) {
+        var userId = SecurityContextHolder.getContext().getAuthentication().getName();
+        var profile = profileRepository.findByUserId(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.PROFILE_NOT_FOUND));
+        if (addressRepository.existsByProfile_IdAndAddressDetail(
+                profile.getId(), request.getAddressDetail())) {
             throw new AppException(ErrorCode.ADDRESS_EXISTED);
         }
-
-        var userId = SecurityContextHolder.getContext().getAuthentication().getName();
         var address = addressMapper.toAddress(request);
-        address.setUserId(userId);
-
+        address.setProfile(profile);
         address = addressRepository.save(address);
         return addressMapper.toAddressResponse(address);
     }
 
-    public AddressResponse updateAddress(AddressUpdateRequest request) {
+    @Transactional
+    public AddressResponse updateAddress(String addressId, AddressUpdateRequest request) {
         var userId = SecurityContextHolder.getContext().getAuthentication().getName();
-        var address = addressRepository.findByUserId(userId).orElseThrow(() -> new AppException(ErrorCode.ADDRESS_NOT_FOUND));
+        var address = addressRepository.findByIdAndProfile_UserId(addressId, userId)
+                .orElseThrow(() -> new AppException(ErrorCode.ADDRESS_NOT_FOUND));
         addressMapper.updateAddress(address, request);
-        return addressMapper.toAddressResponse(address);
+        return addressMapper.toAddressResponse(addressRepository.save(address));
     }
 
+    @Transactional(readOnly = true)
     public List<AddressResponse> getAllAddress() {
-        return addressRepository.findAll().stream().map(addressMapper::toAddressResponse).toList();
+        var userId = SecurityContextHolder.getContext().getAuthentication().getName();
+        return addressRepository.findAllByProfile_UserId(userId)
+                .stream()
+                .map(addressMapper::toAddressResponse)
+                .toList();
     }
 
-    public void deleteAddress() {
+    @Transactional
+    public void deleteAddress(String addressId) {
         var userId = SecurityContextHolder.getContext().getAuthentication().getName();
-        addressRepository.deleteByUserId(userId);
+        var address = addressRepository
+                .findByIdAndProfile_UserId(addressId, userId)
+                .orElseThrow(() -> new AppException(ErrorCode.ADDRESS_NOT_FOUND));
+
+        addressRepository.delete(address);
     }
 }

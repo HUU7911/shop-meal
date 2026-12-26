@@ -21,10 +21,17 @@ export default defineConfig(({ mode }) => ({
     ],
 
     server: {
-        host: "0.0.0.0",
+        host: '0.0.0.0',
         port: 5173,
         strictPort: true,
-        allowedHosts: true,
+        proxy: {
+            '/api/v1': {
+                target: 'http://localhost:8888',
+                configure: (proxy) => {
+                    proxy.on('proxyReq', (req) => req.removeHeader('origin'))
+                },
+            },
+        },
     },
 
     build: {

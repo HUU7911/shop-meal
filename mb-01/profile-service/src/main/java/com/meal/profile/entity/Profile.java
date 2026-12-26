@@ -6,6 +6,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -39,8 +40,9 @@ public class Profile {
     @Convert(converter = EncryptConvertor.class)
     String email;
 
-    @OneToMany
-    Set<Address> address;
+    @OneToMany(mappedBy = "profile", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    Set<Address> addresses = new HashSet<>();
 
     @Convert(converter = EncryptConvertor.class)
     String avatar;

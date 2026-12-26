@@ -28,7 +28,7 @@ public class ProfileResponse {
 
     String email;
 
-    Set<Address> address;
+    Set<Address> addresses;
 
     String avatar;
 

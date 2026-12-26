@@ -34,16 +34,16 @@ public class AddressController {
                 .build();
     }
 
-    @PutMapping("/update")
-    ApiResponse<AddressResponse> updateResponse(@RequestBody AddressUpdateRequest request) {
+    @PutMapping("/update/{addressId}")
+    ApiResponse<AddressResponse> updateResponse(@PathVariable String addressId, @RequestBody AddressUpdateRequest request) {
         return ApiResponse.<AddressResponse>builder()
-                .results(addressService.updateAddress(request))
+                .results(addressService.updateAddress(addressId, request))
                 .build();
     }
 
-    @DeleteMapping("/delete")
-    ApiResponse<Void> deleteAddress() {
-        addressService.deleteAddress();
+    @DeleteMapping("/delete/{addressId}")
+    ApiResponse<Void> deleteAddress(@PathVariable String addressId) {
+        addressService.deleteAddress(addressId);
         return ApiResponse.<Void>builder()
                 .message("message has been deleted")
                 .build();
