@@ -55,6 +55,8 @@
         <module>mb-05/payment-service</module>
         <module>mb-05/post-service</module>
         <module>mb-05/chat-service</module>
+
+        <module>mb-06-driver/shipment-platform</module>
     </modules>
 
     <dependencyManagement>

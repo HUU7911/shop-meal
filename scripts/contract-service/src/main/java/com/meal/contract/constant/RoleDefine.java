@@ -4,5 +4,5 @@ public enum RoleDefine {
     ADMIN,
     STAFF,
     USER,
-    SHIPPER
+    DRIVER
 }

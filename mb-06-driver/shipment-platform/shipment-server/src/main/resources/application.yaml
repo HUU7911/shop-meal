@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: shipment-server
+
+server:
+  port: 8093
+  servlet:
+    context-path: /shipment
