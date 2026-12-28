@@ -24,7 +24,7 @@ public class TrackingService {
 
     public TrackingResponse track(String orderId) {
         try {
-            orderClient.getMyOrder(orderId)
+            orderClient.getMyOrder(orderId);
         } catch (FeignException.FeignClientException e) {
             throw new AppException(ErrorCode.DELIVERY_NOT_FOUND);
         }
