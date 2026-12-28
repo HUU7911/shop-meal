@@ -16,7 +16,7 @@
         <lombok.version>1.18.46</lombok.version>
     </properties>
 
-    <artifactId>app</artifactId>
+    <artifactId>application</artifactId>
     <name>HUUMOD AI Application</name>
     <description>Executable Spring Boot application</description>
 
