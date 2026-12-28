@@ -1,8 +1,36 @@
 spring:
   application:
     name: shipment-server
+  datasource:
+    url: ${SHIPMENT_URL}
+    username: root
+    password: ${MYSQL_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    format-sql: false
+    show-sql: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: true
 
 server:
   port: 8093
   servlet:
     context-path: /shipment
+
+logging:
+  level:
+    org.hibernate: WARN
+    org.hibernate.orm.connections.pooling: OFF
+    org.hibernate.SQL: OFF
+    org.hibernate.orm.jdbc.bind: OFF
