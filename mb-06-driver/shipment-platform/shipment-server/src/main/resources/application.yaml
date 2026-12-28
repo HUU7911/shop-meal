@@ -34,3 +34,12 @@ logging:
     org.hibernate.orm.connections.pooling: OFF
     org.hibernate.SQL: OFF
     org.hibernate.orm.jdbc.bind: OFF
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${EUREKA}
