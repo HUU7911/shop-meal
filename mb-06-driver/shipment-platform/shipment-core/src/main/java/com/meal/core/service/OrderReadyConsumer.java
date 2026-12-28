@@ -21,7 +21,6 @@ public class OrderReadyConsumer {
     public void on(String payload) {
         var e = jsonMapper.readValue(payload, OrderReadyForDeliveryEvent.class);
         if (repository.existsByOrderId(e.orderId())) return;
-
         shipmentService.create(new CreateDeliveryRequest(e.orderId(), e.orderCode(),
                 e.receiverName(), e.phone(), e.address(), e.codAmount()));
     }

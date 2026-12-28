@@ -29,13 +29,8 @@ public class TrackingService {
             throw new AppException(ErrorCode.DELIVERY_NOT_FOUND);
         }
 
-        Delivery delivery = repository.findByOrderId(orderId)
-                .orElseThrow(() -> new AppException(ErrorCode.DELIVERY_NOT_FOUND));
-
-        boolean active = delivery.getStatus() == DeliveryStatus.ASSIGNED
-                || delivery.getStatus() == DeliveryStatus.PICKED_UP;
-
-        return new TrackingResponse(delivery.getStatus(),
-                active ? locations.find(delivery.getDriverId()) : null);
+        Delivery delivery = repository.findByOrderId(orderId).orElseThrow(() -> new AppException(ErrorCode.DELIVERY_NOT_FOUND));
+        boolean active = delivery.getStatus() == DeliveryStatus.ASSIGNED || delivery.getStatus() == DeliveryStatus.PICKED_UP;
+        return new TrackingResponse(delivery.getStatus(), active ? locations.find(delivery.getDriverId()) : null);
     }
 }

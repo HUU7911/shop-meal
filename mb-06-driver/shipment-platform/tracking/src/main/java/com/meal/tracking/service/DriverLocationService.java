@@ -21,9 +21,7 @@ public class DriverLocationService {
     StringRedisTemplate redis;
 
     public void save(String driverId, Location location) {
-        // Tự xóa sau 60 giây nếu shipper ngừng gửi
-        redis.opsForValue().set(PREFIX + driverId,
-                location.lat() + "," + location.lng(), Duration.ofSeconds(60));
+        redis.opsForValue().set(PREFIX + driverId, location.lat() + "," + location.lng(), Duration.ofSeconds(60));
     }
 
     public Location find(String driverId) {

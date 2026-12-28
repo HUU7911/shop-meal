@@ -58,32 +58,32 @@ public class ShipmentService {
     }
 
     public PageResponse<DeliveryResponse> available(int page, int size) {
-        var data = repository.findByStatus(DeliveryStatus.SEARCHING,
-                pageable(page, size, Sort.Direction.ASC));
+        var data = repository.findByStatus(DeliveryStatus.SEARCHING, pageable(page, size, Sort.Direction.ASC));
         return toPage(data, mapper::toMaskedResponse);
     }
 
     public PageResponse<DeliveryResponse> mine(int page, int size) {
-        var data = repository.findByDriverId(currentUser(),
+        var data = repository.findByDriverId(SecurityContextHolder.getContext().getAuthentication().getName(),
                 pageable(page, size, Sort.Direction.DESC));
         return toPage(data, mapper::toResponse);
     }
 
     @Transactional
     public DeliveryResponse accept(Long id) {
-        String driverId = currentUser();
+        String driverId = SecurityContextHolder.getContext().getAuthentication().getName();
         if (repository.existsByDriverIdAndStatusIn(driverId, ACTIVE))
             throw new AppException(ErrorCode.DRIVER_BUSY);
 
-        Delivery delivery = repository.findById(id).orElseThrow(this::notFound);
+        Delivery delivery = repository.findById(id).orElseThrow(() -> new AppException(ErrorCode.DELIVERY_NOT_FOUND));
         delivery.assign(driverId);
         return mapper.toResponse(delivery);
     }
 
     @Transactional
     public DeliveryResponse updateMine(Long id, DeliveryStatus next) {
-        Delivery delivery = repository.findByIdAndDriverId(id, currentUser())
-                .orElseThrow(this::notFound);
+        String userId = SecurityContextHolder.getContext().getAuthentication().getName();
+        Delivery delivery = repository.findByIdAndDriverId(id, userId)
+                .orElseThrow(() -> new AppException(ErrorCode.DELIVERY_NOT_FOUND));
         delivery.moveTo(next);
         events.publishEvent(new DeliveryStatusChangedEvent(delivery.getOrderId(), next));
         return mapper.toResponse(delivery);
@@ -91,7 +91,7 @@ public class ShipmentService {
 
     @Transactional
     public DeliveryResponse cancel(Long id) {
-        Delivery delivery = repository.findById(id).orElseThrow(this::notFound);
+        Delivery delivery = repository.findById(id).orElseThrow(() -> new AppException(ErrorCode.DELIVERY_NOT_FOUND));
         delivery.moveTo(DeliveryStatus.CANCELLED);
         return mapper.toResponse(delivery);
     }
@@ -102,8 +102,7 @@ public class ShipmentService {
                 Sort.by(direction, "createdAt"));
     }
 
-    private PageResponse<DeliveryResponse> toPage(
-            Page<Delivery> data, Function<Delivery, DeliveryResponse> map) {
+    private PageResponse<DeliveryResponse> toPage(Page<Delivery> data, Function<Delivery, DeliveryResponse> map) {
         return PageResponse.<DeliveryResponse>builder()
                 .currentPage(data.getNumber() + 1)
                 .pageSize(data.getSize())
@@ -111,13 +110,5 @@ public class ShipmentService {
                 .totalElements(data.getTotalElements())
                 .data(data.getContent().stream().map(map).toList())
                 .build();
-    }
-
-    private AppException notFound() {
-        return new AppException(ErrorCode.DELIVERY_NOT_FOUND);
-    }
-
-    private String currentUser() {
-        return SecurityContextHolder.getContext().getAuthentication().getName();
     }
 }
